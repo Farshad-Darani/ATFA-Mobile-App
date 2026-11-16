@@ -111,68 +111,63 @@ class BluetoothService {
       final services = await device.discoverServices();
       print('📋 Found ${services.length} services');
 
-      for (final service in services) {
-        print('🔧 Service: ${service.uuid}');
-        for (final characteristic in service.characteristics) {
-          print(
-            '📡 Characteristic: ${characteristic.uuid}, Properties: Write=${characteristic.properties.write}, Read=${characteristic.properties.read}, Notify=${characteristic.properties.notify}',
-          );
-
-          // For your OBDII device, look for fff1 and fff2 characteristics
-          if (characteristic.uuid.toString().toLowerCase().contains('fff1')) {
-            _writeCharacteristic = characteristic;
-            print('✅ Found write characteristic: ${characteristic.uuid}');
-
-            // Enable notifications on fff1 if available (common for OBD dongles)
-            if (characteristic.properties.notify) {
-              await characteristic.setNotifyValue(true);
-              characteristic.lastValueStream.listen((value) {
-                final response = String.fromCharCodes(value);
-                _trace('📨 Notification received on fff1: $response');
-                _responseBuffer += response;
-                _responseController.add(response);
-              });
-              print('✅ Notifications enabled on fff1');
-            }
-          } else if (characteristic.uuid.toString().toLowerCase().contains(
-            'fff2',
-          )) {
-            _readCharacteristic = characteristic;
-            print('✅ Found read characteristic: ${characteristic.uuid}');
-
-            // Also enable notifications on fff2 if available
-            if (characteristic.properties.notify) {
-              await characteristic.setNotifyValue(true);
-              characteristic.lastValueStream.listen((value) {
-                final response = String.fromCharCodes(value);
-                _trace('📨 Notification received on fff2: $response');
-                _responseBuffer += response;
-                _responseController.add(response);
-              });
-              print('✅ Notifications enabled on fff2');
-            }
-          }
-
-          // Fallback: use any characteristic with write capability for write
-          if (_writeCharacteristic == null && characteristic.properties.write) {
-            _writeCharacteristic = characteristic;
-            print(
-              '✅ Using fallback write characteristic: ${characteristic.uuid}',
-            );
-          }
-
-          // Fallback: use any characteristic with read/notify capability for read
-          if (_readCharacteristic == null &&
-              (characteristic.properties.read ||
-                  characteristic.properties.notify)) {
-            _readCharacteristic = characteristic;
-            print(
-              '✅ Using fallback read characteristic: ${characteristic.uuid}',
-            );
-            // Note: Notifications already set up for fff1/fff2 above, no need to duplicate
-          }
-        }
+      final all = <BluetoothCharacteristic>[
+        for (final service in services) ...service.characteristics,
+      ];
+      for (final c in all) {
+        print(
+          '📡 Characteristic: ${c.uuid}, Write=${c.properties.write}, WriteNoResp=${c.properties.writeWithoutResponse}, Read=${c.properties.read}, Notify=${c.properties.notify}',
+        );
       }
+
+      bool isUuid(BluetoothCharacteristic c, String short) =>
+          c.uuid.toString().toLowerCase().contains(short);
+      bool canWrite(BluetoothCharacteristic c) =>
+          c.properties.write || c.properties.writeWithoutResponse;
+      bool canNotify(BluetoothCharacteristic c) =>
+          c.properties.notify || c.properties.indicate;
+      BluetoothCharacteristic? firstWhere(
+        bool Function(BluetoothCharacteristic) test,
+      ) {
+        for (final c in all) {
+          if (test(c)) return c;
+        }
+        return null;
+      }
+
+      // Adapters either use one FFF1 for both directions or split them
+      // (FFF1 notify, FFF2 write), so choose by what each one allows.
+      _writeCharacteristic =
+          firstWhere((c) => isUuid(c, 'fff1') && canWrite(c) && canNotify(c)) ??
+          firstWhere((c) => isUuid(c, 'fff2') && canWrite(c) && canNotify(c)) ??
+          firstWhere((c) => isUuid(c, 'fff2') && canWrite(c)) ??
+          firstWhere((c) => isUuid(c, 'fff1') && canWrite(c)) ??
+          firstWhere(canWrite);
+
+      final replyCharacteristics = all
+          .where(
+            (c) => (isUuid(c, 'fff1') || isUuid(c, 'fff2')) && canNotify(c),
+          )
+          .toList();
+      if (replyCharacteristics.isEmpty) {
+        final any = firstWhere(canNotify);
+        if (any != null) replyCharacteristics.add(any);
+      }
+      for (final c in replyCharacteristics) {
+        await c.setNotifyValue(true);
+        c.lastValueStream.listen((value) {
+          final response = String.fromCharCodes(value);
+          _trace('📨 Notification received on ${c.uuid}: $response');
+          _responseBuffer += response;
+          _responseController.add(response);
+        });
+      }
+      _readCharacteristic = replyCharacteristics.isEmpty
+          ? null
+          : replyCharacteristics.first;
+      print(
+        '✅ Write: ${_writeCharacteristic?.uuid}, reply: ${replyCharacteristics.map((c) => c.uuid.toString()).toList()}',
+      );
 
       // Initialize ELM327
       if (_writeCharacteristic != null) {
@@ -307,7 +302,11 @@ class BluetoothService {
 
       // NOW send command after listener is ready
       final commandBytes = '$command\r'.codeUnits;
-      await _writeCharacteristic!.write(commandBytes, withoutResponse: false);
+      final withoutResponse = !_writeCharacteristic!.properties.write;
+      await _writeCharacteristic!.write(
+        commandBytes,
+        withoutResponse: withoutResponse,
+      );
       _trace('📤 Sent command: $command');
 
       // Set a timeout

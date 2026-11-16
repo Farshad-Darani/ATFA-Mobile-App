@@ -1,4 +1,5 @@
 /// Pure parsers for OBD-II Mode 01 replies from an ELM327-style adapter.
+library;
 
 /// Splits an adapter reply into trimmed, space-free, upper-case lines.
 List<String> replyLines(String raw) => raw
