@@ -894,7 +894,7 @@ class _DiagnosePageState extends State<DiagnosePage>
     super.build(context);
     final isPausedNow = _isStreamPaused;
     final locked = _aiLocked;
-    final hasStableInsights = _insights != null && !_insights!.isError;
+    final hasStableInsights = !locked && _insights != null && !_insights!.isError;
     final showLoadingCards = !locked && (_isLoading || (!_hasLoaded && _hasLiveVehicleSnapshot && !isPausedNow))
         && (!hasStableInsights || _isPullRefreshing);
     final vehicleUnavailable = !_hasVehicleConnection;
@@ -967,12 +967,12 @@ class _DiagnosePageState extends State<DiagnosePage>
                           ),
                   ),
                   if (!showLoadingCards && !hasStableInsights) ...[
-                    if (hasSavedOfflineSummary)
+                    if (locked)
+                      _buildLockedState()
+                    else if (hasSavedOfflineSummary)
                       _buildSavedSummaryState()
                     else if (hasSavedConnectedSummary)
                       _buildSavedSummaryState()
-                    else if (locked)
-                      _buildLockedState()
                     else if (connectedWithoutLiveData)
                       const SizedBox.shrink()
                     else if (vehicleUnavailable)
