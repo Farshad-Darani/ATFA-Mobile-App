@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/ai_service.dart';
 import '../services/bluetooth_service.dart' as bt_service;
 import '../config/app_theme.dart';
-import 'auth/sign_up_page.dart';
-import 'auth/sign_in_page.dart';
+import '../services/entitlement_service.dart';
+import '../widgets/ai_access_widgets.dart';
 import '../widgets/vehicle_offline_prompt.dart';
 
 // ── Q&A pair for follow-up chat ───────────────────────────────────────────────
@@ -15,122 +15,6 @@ class _QAPair {
   final String question;
   final String answer;
   _QAPair({required this.question, required this.answer});
-}
-
-// ── Limit-reached bottom sheet ────────────────────────────────────────────────
-class _LimitReachedSheet extends StatelessWidget {
-  final bool isAnonymous;
-  final VoidCallback onSignUp;
-  final VoidCallback onSignIn;
-
-  const _LimitReachedSheet({
-    required this.isAnonymous,
-    required this.onSignUp,
-    required this.onSignIn,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.accentOrange.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              isAnonymous ? Icons.person_add_outlined : Icons.workspace_premium_outlined,
-              color: AppTheme.accentOrange,
-              size: 36,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isAnonymous ? 'Free analyses used up' : 'Monthly limit reached',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primarySlate,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            isAnonymous
-                ? 'You\'ve used your 2 free AI analyses.\nCreate a free account to get 2 every week — no credit card needed.'
-                : 'You\'ve used your 2 analyses this week.\nUpgrade to Pro for unlimited access every week.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: Colors.grey[600], height: 1.5),
-          ),
-          const SizedBox(height: 24),
-          if (isAnonymous) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: onSignUp,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentOrange,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Create Free Account', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: onSignIn,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primarySlate,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: const BorderSide(color: AppTheme.primarySlate),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Sign In', style: TextStyle(fontSize: 16)),
-              ),
-            ),
-          ] else ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentOrange,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Upgrade to Pro — \$6.99/mo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Resets next month · Cancel anytime',
-              style: TextStyle(fontSize: 13, color: Colors.grey[500]),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 class DiagnosePage extends StatefulWidget {
@@ -167,10 +51,7 @@ class _DiagnosePageState extends State<DiagnosePage>
   DateTime? _lastCountedAnalysisAt;
   static const _sessionCooldownMinutes = 60;
 
-  // Credit display (populated from server response).
-  int? _creditsRemaining;
-  String? _resetsOn;
-  String? _trialEndsOn;
+  final _entitlements = EntitlementService();
 
   final List<_QAPair> _chatHistory = [];
   final _inputController = TextEditingController();
@@ -195,8 +76,23 @@ class _DiagnosePageState extends State<DiagnosePage>
   Timer? _headerSyncHintTimer;
   Future<void>? _activeLoadFuture;
 
-  // Set once the server reports the limit, so polling does not keep re-asking.
-  bool _limitReached = false;
+  // Set when the server refuses the AI, so polling does not keep re-asking.
+  bool _serverLocked = false;
+
+  bool get _aiLocked {
+    if (_serverLocked) return true;
+    final entitlement = _entitlements.current.value;
+    return entitlement != null && !entitlement.isActiveNow;
+  }
+
+  void _onEntitlementChanged() {
+    if (!mounted) return;
+    if (_entitlements.current.value?.isActiveNow ?? false) {
+      _serverLocked = false;
+      if (!_hasLoaded && _hasLiveVehicleSnapshot) _loadInsights();
+    }
+    setState(() {});
+  }
 
   // Keep short in-memory context for better follow-up analysis quality.
   final List<Map<String, dynamic>> _sampleBuffer = [];
@@ -210,6 +106,7 @@ class _DiagnosePageState extends State<DiagnosePage>
     super.initState();
     _scrollController.addListener(_syncRefreshFooterVisibility);
     _btService.isPaused.addListener(_handlePauseStateChanged);
+    _entitlements.current.addListener(_onEntitlementChanged);
     unawaited(_loadSavedInsights());
     _loadInsights();
     _showPhaseBannerTemporarily();
@@ -232,7 +129,7 @@ class _DiagnosePageState extends State<DiagnosePage>
         setState(() {});
         // Trigger first load automatically once live data arrives.
         if (!_hasLoaded && !_isLoading && _activeLoadFuture == null &&
-            !_limitReached &&
+            !_aiLocked &&
             _hasLiveVehicleSnapshot) {
           _loadInsights();
           return;
@@ -372,6 +269,10 @@ class _DiagnosePageState extends State<DiagnosePage>
   }
 
   Future<void> _loadInsights({bool force = false}) async {
+    if (_aiLocked) {
+      if (mounted && _isLoading) setState(() => _isLoading = false);
+      return;
+    }
     if (_isStreamPaused) {
       if (mounted) {
         setState(() {
@@ -533,19 +434,19 @@ class _DiagnosePageState extends State<DiagnosePage>
       countAsAnalysis: isNewSession,
     );
 
-    // Limit reached — don't retry. The sign-up sheet is switched off for now.
-    if (insights.isLimitReached) {
-      _limitReached = true;
+    // The server said AI is locked: stop asking and let the locked state explain.
+    if (insights.isLocked) {
+      _serverLocked = true;
+      unawaited(_entitlements.refresh());
       if (mounted) {
         setState(() {
-          _insights = insights;
+          _insights = null;
           _isLoading = false;
           _hasLoaded = false;
         });
       }
       return;
     }
-    _limitReached = false;
 
     if (insights.isError && _retryCount < 2) {
       _retryCount++;
@@ -585,11 +486,6 @@ class _DiagnosePageState extends State<DiagnosePage>
       _hasLoaded = true;
       _lastRefresh = DateTime.now();
       if (isNewSession) _lastCountedAnalysisAt = DateTime.now();
-      if (insights.creditsRemaining != null) {
-        _creditsRemaining = insights.creditsRemaining;
-        _resetsOn = insights.resetsOn;
-      }
-      _trialEndsOn = insights.trialEndsOn;
     });
     _rememberAnalysis(insights);
     _advanceAnalysisPhaseAfterSuccess();
@@ -745,26 +641,6 @@ class _DiagnosePageState extends State<DiagnosePage>
     _autoRetryTimer?.cancel();
     _autoRetryTimer = null;
     _autoRetrySecondsLeft = 0;
-  }
-
-  // ── Limit-reached modals ────────────────────────────────────────────────────
-  void _showLimitModal(bool isAnonymous) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _LimitReachedSheet(
-        isAnonymous: isAnonymous,
-        onSignUp: () {
-          Navigator.pop(ctx);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage()));
-        },
-        onSignIn: () {
-          Navigator.pop(ctx);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const SignInPage()));
-        },
-      ),
-    );
   }
 
   Future<void> _sendQuestionFromSheet(StateSetter sheetSetState) async {
@@ -1017,8 +893,9 @@ class _DiagnosePageState extends State<DiagnosePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isPausedNow = _isStreamPaused;
+    final locked = _aiLocked;
     final hasStableInsights = _insights != null && !_insights!.isError;
-    final showLoadingCards = (_isLoading || (!_hasLoaded && _hasLiveVehicleSnapshot && !isPausedNow))
+    final showLoadingCards = !locked && (_isLoading || (!_hasLoaded && _hasLiveVehicleSnapshot && !isPausedNow))
         && (!hasStableInsights || _isPullRefreshing);
     final vehicleUnavailable = !_hasVehicleConnection;
     final connectedWithoutLiveData =
@@ -1094,6 +971,8 @@ class _DiagnosePageState extends State<DiagnosePage>
                       _buildSavedSummaryState()
                     else if (hasSavedConnectedSummary)
                       _buildSavedSummaryState()
+                    else if (locked)
+                      _buildLockedState()
                     else if (connectedWithoutLiveData)
                       const SizedBox.shrink()
                     else if (vehicleUnavailable)
@@ -1418,47 +1297,23 @@ class _DiagnosePageState extends State<DiagnosePage>
     );
   }
 
-  // ── Weekly credit indicator shown below the vehicle status card ──────────────
+  // ── AI access indicator shown below the vehicle status card ──────────────────
   Widget _buildCreditLabel() {
-    // Trial takes priority over weekly credit display.
-    final trialEnd = _trialEndsOn != null ? DateTime.tryParse(_trialEndsOn!) : null;
-    if (trialEnd != null && trialEnd.isAfter(DateTime.now())) {
-      final daysLeft = trialEnd.difference(DateTime.now()).inHours / 24;
-      final daysLabel = daysLeft < 1 ? 'less than a day' : '${daysLeft.ceil()} days';
-      return Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 2),
-        child: Text(
-          'Pro trial active · $daysLabel left',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 11.5,
-            color: AppTheme.accentOrange,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
+    final entitlement = _entitlements.current.value;
+    if (entitlement == null || !entitlement.isActiveNow) {
+      return const SizedBox.shrink();
     }
-
-    // Only show once credit info has been received from the server.
-    if (_creditsRemaining == null) return const SizedBox.shrink();
-    final remaining = _creditsRemaining!;
-    final bool isWeekly = _resetsOn != null; // null = anonymous lifetime credits
-    final Color color = remaining == 0
-        ? AppTheme.errorRed
-        : remaining == 1
-            ? const Color(0xFFF59E0B)
-            : Colors.grey.shade500;
-    final String label = remaining == 0
-        ? (isWeekly ? 'Resets $_resetsOn' : 'Create an account for more')
-        : isWeekly
-            ? '$remaining ${remaining == 1 ? 'analysis' : 'analyses'} left this week'
-            : '$remaining free ${remaining == 1 ? 'analysis' : 'analyses'} left';
+    final end = entitlement.endsAt;
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 2),
       child: Text(
-        label,
+        end == null ? 'AI active' : 'AI active · ${timeLeftLabel(end)}',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 11.5, color: color),
+        style: const TextStyle(
+          fontSize: 11.5,
+          color: AppTheme.accentOrange,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -1557,15 +1412,6 @@ class _DiagnosePageState extends State<DiagnosePage>
   }
 
   Widget _buildErrorState() {
-    if (_insights?.isLimitReached == true) {
-      return _buildMessageState(
-        icon: Icons.hourglass_bottom_rounded,
-        title: 'You\'ve used your free analyses',
-        message:
-            'Live data, fault codes and your car\'s health score on the Live Data tab keep working as usual.',
-      );
-    }
-
     final bool isAutoRetrying = _autoRetrySecondsLeft > 0;
     final String title = isAutoRetrying
         ? 'Trying to reach the AI again...'
@@ -1629,6 +1475,7 @@ class _DiagnosePageState extends State<DiagnosePage>
     required IconData icon,
     required String title,
     required String message,
+    List<Widget> actions = const [],
   }) {
     return Center(
       child: Padding(
@@ -1652,9 +1499,74 @@ class _DiagnosePageState extends State<DiagnosePage>
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[500], fontSize: 13, height: 1.4),
             ),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ...actions,
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildLockedState() {
+    final entitlement = _entitlements.current.value;
+    final serial = _btService.dongleSerial.value;
+
+    final enterSerial = TextButton(
+      onPressed: () => showSerialEntryDialog(context),
+      child: const Text('Enter dongle serial'),
+    );
+
+    if (entitlement != null && entitlement.trialEnded) {
+      return _buildMessageState(
+        icon: Icons.hourglass_bottom_rounded,
+        title: 'Your included AI period has ended',
+        message:
+            'Live data, fault codes and your health score keep working. Subscription options are coming soon.',
+      );
+    }
+
+    if (_btService.isConnected && serial == null) {
+      return _buildMessageState(
+        icon: Icons.lock_outline_rounded,
+        title: 'AI diagnosis needs an ATFA dongle',
+        message:
+            'This adapter is not recognised as an ATFA dongle, so AI stays locked. Live data and fault codes work as usual.',
+        actions: [enterSerial],
+      );
+    }
+
+    if (_btService.isConnected) {
+      return _buildMessageState(
+        icon: Icons.lock_outline_rounded,
+        title: 'Could not unlock AI yet',
+        message: 'Check your internet connection, then try again.',
+        actions: [
+          ElevatedButton(
+            style: AppTheme.primaryButtonStyle,
+            onPressed: () => _entitlements.activate(serial!, manual: true),
+            child: const Text('Try again'),
+          ),
+          enterSerial,
+        ],
+      );
+    }
+
+    return _buildMessageState(
+      icon: Icons.lock_outline_rounded,
+      title: 'Unlock your AI diagnosis',
+      message:
+          'AI diagnosis is included with your ATFA dongle. Connect it and it unlocks automatically.',
+      actions: [
+        if (widget.onNavigateToConnect != null)
+          ElevatedButton(
+            style: AppTheme.primaryButtonStyle,
+            onPressed: widget.onNavigateToConnect,
+            child: const Text('Go to Connect'),
+          ),
+        enterSerial,
+      ],
     );
   }
 
@@ -2087,6 +1999,7 @@ class _DiagnosePageState extends State<DiagnosePage>
     _headerSyncHintTimer?.cancel();
     _scrollController.removeListener(_syncRefreshFooterVisibility);
     _btService.isPaused.removeListener(_handlePauseStateChanged);
+    _entitlements.current.removeListener(_onEntitlementChanged);
     _chatFocusNode.dispose();
     _inputController.dispose();
     _scrollController.dispose();

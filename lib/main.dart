@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config/app_theme.dart';
 import 'screens/main_navigation.dart';
 import 'services/supabase_service.dart';
+import 'services/entitlement_service.dart';
 
 const Duration _minSplashDuration = Duration(milliseconds: 1500);
 
@@ -29,6 +30,7 @@ void main() async {
   // Do not block first frame on a network call; start anonymous session in
   // the background so iOS launch watchdog does not kill the app.
   unawaited(SupabaseService.ensureSession());
+  unawaited(EntitlementService().start());
 
   final remaining = _minSplashDuration - DateTime.now().difference(splashStart);
   if (remaining > Duration.zero) await Future.delayed(remaining);

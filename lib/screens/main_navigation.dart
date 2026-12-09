@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/entitlement_service.dart';
+import '../widgets/ai_access_widgets.dart';
 import 'connect_page.dart';
 import 'live_data_page.dart';
 import 'diagnose_page.dart';
@@ -13,6 +15,45 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    EntitlementService().outcome.addListener(_onActivationOutcome);
+  }
+
+  @override
+  void dispose() {
+    EntitlementService().outcome.removeListener(_onActivationOutcome);
+    super.dispose();
+  }
+
+  void _onActivationOutcome() {
+    final outcome = EntitlementService().outcome.value;
+    if (outcome == null || !mounted) return;
+
+    if (outcome.newlyUnlocked) {
+      showAiActivatedSheet(context, outcome.endsAt);
+      return;
+    }
+
+    final message = switch (outcome.status) {
+      ActivationStatus.invalid =>
+        'This serial was not recognised as an ATFA dongle.',
+      ActivationStatus.failed when outcome.manual =>
+        'Could not reach the server. Check your connection and try again.',
+      ActivationStatus.expired when outcome.manual =>
+        'The included AI period for this dongle has ended.',
+      ActivationStatus.active when outcome.manual =>
+        'This dongle is already active on your account.',
+      _ => null,
+    };
+    if (message != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   void _navigateToTab(int index) {
     setState(() {
