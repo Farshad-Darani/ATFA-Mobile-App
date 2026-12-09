@@ -81,61 +81,78 @@ Future<void> showAiActivatedSheet(BuildContext context, DateTime? endsAt) {
 
 /// Fallback when the serial cannot be read from the dongle: type it from the label.
 Future<void> showSerialEntryDialog(BuildContext context) async {
-  final controller = TextEditingController();
-  String? error;
-
   final serial = await showDialog<String>(
     context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => AlertDialog(
-        title: const Text('Enter dongle serial'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Type the 12-character serial printed on your ATFA dongle.',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.characters,
-              autocorrect: false,
-              maxLength: 12,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
-              ],
-              decoration: InputDecoration(
-                hintText: '2UH4P82MKTSR',
-                errorText: error,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+    builder: (_) => const _SerialEntryDialog(),
+  );
+  if (serial != null) {
+    await EntitlementService().activate(serial, manual: true);
+  }
+}
+
+// Owns its controller so it is disposed only after the dialog has fully closed.
+class _SerialEntryDialog extends StatefulWidget {
+  const _SerialEntryDialog();
+
+  @override
+  State<_SerialEntryDialog> createState() => _SerialEntryDialogState();
+}
+
+class _SerialEntryDialogState extends State<_SerialEntryDialog> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = _controller.text.trim().toUpperCase();
+    if (value.length != 12) {
+      setState(() => _error = 'The serial has 12 characters');
+      return;
+    }
+    Navigator.pop(context, value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Enter dongle serial'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Type the 12-character serial printed on your ATFA dongle.',
           ),
-          TextButton(
-            onPressed: () {
-              final value = controller.text.trim().toUpperCase();
-              if (value.length != 12) {
-                setState(() => error = 'The serial has 12 characters');
-                return;
-              }
-              Navigator.pop(ctx, value);
-            },
-            child: const Text('Activate'),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            autocorrect: false,
+            maxLength: 12,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+            ],
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              hintText: '2UH4P82MKTSR',
+              errorText: _error,
+            ),
           ),
         ],
       ),
-    ),
-  );
-  controller.dispose();
-
-  if (serial != null) {
-    await EntitlementService().activate(serial, manual: true);
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(onPressed: _submit, child: const Text('Activate')),
+      ],
+    );
   }
 }
