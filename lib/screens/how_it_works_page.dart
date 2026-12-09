@@ -94,7 +94,7 @@ class HowItWorksPage extends StatelessWidget {
               stepNumber: '4',
               title: 'Pair via Bluetooth',
               description:
-                  'Open the ATFA app and go to the Connect tab. Scan for devices and select your ATFA dongle (typically named "OBDII"). The app will establish a secure Bluetooth connection.',
+                  'Open the ATFA app and go to the Connect tab. Scan for devices and select your ATFA dongle (named "ATFA"). The app will establish a secure Bluetooth connection.',
             ),
             const SizedBox(height: 16),
 

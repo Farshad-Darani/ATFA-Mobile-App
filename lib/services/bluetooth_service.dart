@@ -24,6 +24,12 @@ class BluetoothService {
 
   /// Latest check-engine light and fault codes; null until the first read.
   final ValueNotifier<DtcStatus?> dtcStatus = ValueNotifier(null);
+
+  /// Serial written into the adapter with AT@3; null if it has none.
+  final ValueNotifier<String?> dongleSerial = ValueNotifier(null);
+
+  /// Bluetooth services and characteristics found on the connected adapter.
+  List<String> gattSummary = [];
   bool? _isCan;
   int? _lastDtcCount;
   DateTime? _lastDtcRead;
@@ -114,6 +120,18 @@ class BluetoothService {
       final all = <BluetoothCharacteristic>[
         for (final service in services) ...service.characteristics,
       ];
+      String flags(BluetoothCharacteristic c) => [
+        if (c.properties.write) 'write',
+        if (c.properties.writeWithoutResponse) 'writeNoResp',
+        if (c.properties.read) 'read',
+        if (c.properties.notify) 'notify',
+        if (c.properties.indicate) 'indicate',
+      ].join(', ');
+      gattSummary = [
+        for (final service in services)
+          for (final c in service.characteristics)
+            '${service.uuid} / ${c.uuid}: ${flags(c)}',
+      ];
       for (final c in all) {
         print(
           '📡 Characteristic: ${c.uuid}, Write=${c.properties.write}, WriteNoResp=${c.properties.writeWithoutResponse}, Read=${c.properties.read}, Notify=${c.properties.notify}',
@@ -174,6 +192,7 @@ class BluetoothService {
         print('🚗 Initializing ELM327...');
         await _initializeELM327();
         print('🎉 ELM327 initialization complete. Status: $_isInitialized');
+        if (_isInitialized) await _readDongleSerial();
       } else {
         print('❌ No suitable write characteristic found');
       }
@@ -218,6 +237,28 @@ class BluetoothService {
     }
   }
 
+  Future<void> _readDongleSerial() async {
+    dongleSerial.value = parseDongleSerial(await _tryRaw('AT@2'));
+    if (kDebugMode) print('\u{1F194} Dongle serial: ${dongleSerial.value}');
+  }
+
+  /// Raw answers to identification commands, for the dongle test screen.
+  Future<Map<String, String>> readDongleInfo() async {
+    if (!isConnected) return {};
+    final info = await _runExclusive(() async {
+      final result = <String, String>{};
+      for (final command in ['ATI', 'AT@1', 'AT@2', 'ATRV', 'ATDPN']) {
+        final reply = await _tryRaw(command);
+        result[command] = replyLines(reply)
+            .where((l) => l != command.toUpperCase() && l != 'SEARCHING...')
+            .join(' | ');
+      }
+      dongleSerial.value = parseDongleSerial(await _tryRaw('AT@2'));
+      return result;
+    });
+    return info ?? {};
+  }
+
   Future<void> disconnect() async {
     if (_connectedDevice != null) {
       _connectionStateSubscription?.cancel();
@@ -244,6 +285,7 @@ class BluetoothService {
     _lastDtcCount = null;
     _lastDtcRead = null;
     dtcStatus.value = null;
+    dongleSerial.value = null;
     _syncConnectionState();
 
     // Notify listeners (UI) about disconnection

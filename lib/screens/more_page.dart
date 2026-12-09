@@ -7,6 +7,7 @@ import 'about_page.dart';
 import 'how_it_works_page.dart';
 import 'contact_support_page.dart';
 import 'legal_page.dart';
+import 'dongle_info_page.dart';
 import 'auth/sign_in_page.dart';
 import 'auth/sign_up_page.dart';
 
@@ -105,9 +106,15 @@ class _MorePageState extends State<MorePage> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      'Version 1.0.0',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                    GestureDetector(
+                      onLongPress: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const DongleInfoPage()),
+                      ),
+                      child: Text(
+                        'Version 1.0.0',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                      ),
                     ),
                   ],
                 ),

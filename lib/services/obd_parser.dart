@@ -127,6 +127,14 @@ double? parseAtrv(String raw) {
   return null;
 }
 
+/// Serial stored in the adapter with AT@3 (12 characters); null for "?" or noise.
+String? parseDongleSerial(String raw) {
+  for (final line in replyLines(raw)) {
+    if (RegExp(r'^[A-Z0-9]{12}$').hasMatch(line)) return line;
+  }
+  return null;
+}
+
 /// Which PIDs one "supported PIDs" block (0100, 0120, ...) reports.
 class SupportedPids {
   const SupportedPids(this.pids, this.hasNext);

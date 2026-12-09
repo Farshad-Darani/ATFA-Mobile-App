@@ -41,8 +41,11 @@ class _ConnectPageState extends State<ConnectPage> {
 
   // Bluetooth is only touched after the user taps Scan, so no prompts at launch.
   static const String _introSeenKey = 'bluetooth_intro_seen';
-  // Name filter stays as-is while testing with generic adapters.
-  static const String _adapterName = 'obdii';
+  // Our dongle advertises "ATFA"; "OBDII" is kept for the generic test adapters.
+  static bool _isOurAdapter(String name) {
+    final n = name.trim().toLowerCase();
+    return n.startsWith('atfa') || n == 'obdii';
+  }
   static const Duration _scanDuration = Duration(seconds: 15);
 
   _ConnectIssue? _issue;
@@ -228,8 +231,8 @@ class _ConnectPageState extends State<ConnectPage> {
   void _onScanResults(List<ScanResult> results) {
     var added = false;
     for (final result in results) {
-      final name = result.device.platformName.trim().toLowerCase();
-      if (name == _adapterName && !_discoveredDevices.contains(result.device)) {
+      final name = result.device.platformName;
+      if (_isOurAdapter(name) && !_discoveredDevices.contains(result.device)) {
         _discoveredDevices.add(result.device);
         added = true;
       }

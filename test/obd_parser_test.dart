@@ -29,6 +29,13 @@ void main() {
       expect(parseOilTemp('NO DATA'), isNull);
     });
 
+    test('adapter serial from AT@2', () {
+      expect(parseDongleSerial('AT@2\r2UH4P82MKTSR\r\r>'), '2UH4P82MKTSR');
+      expect(parseDongleSerial('2uh4p82mktsr\r>'), '2UH4P82MKTSR');
+      expect(parseDongleSerial('?\r\r>'), isNull);
+      expect(parseDongleSerial(''), isNull);
+    });
+
     test('return null for a missing or wrong reply', () {
       expect(parseRpm('NO DATA\r\r>'), isNull);
       expect(parseRpm('010C'), isNull);
