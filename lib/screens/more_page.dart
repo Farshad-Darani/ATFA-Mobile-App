@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../config/app_theme.dart';
-import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
 import '../services/entitlement_service.dart';
 import '../widgets/ai_access_widgets.dart';
@@ -10,8 +10,6 @@ import 'how_it_works_page.dart';
 import 'contact_support_page.dart';
 import 'legal_page.dart';
 import 'dongle_info_page.dart';
-import 'auth/sign_in_page.dart';
-import 'auth/sign_up_page.dart';
 
 class MorePage extends StatefulWidget {
   final Function(int) onNavigateToTab;
@@ -23,8 +21,6 @@ class MorePage extends StatefulWidget {
 }
 
 class _MorePageState extends State<MorePage> {
-  final _auth = AuthService();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,11 +30,7 @@ class _MorePageState extends State<MorePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Account section (reactive to auth state) ──────────────────────
-            StreamBuilder(
-              stream: SupabaseService.client.auth.onAuthStateChange,
-              builder: (context, _) => _AccountSection(auth: _auth),
-            ),
+            const _PlanSection(),
             const SizedBox(height: 16),
 
             _buildMenuCard(
@@ -46,8 +38,13 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.settings,
               title: 'Settings',
               subtitle: 'Customize your experience',
-              onTap: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => SettingsPage(onNavigateToTab: widget.onNavigateToTab))),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SettingsPage(onNavigateToTab: widget.onNavigateToTab),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -56,8 +53,13 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.info_outline,
               title: 'About ATFA',
               subtitle: 'Learn more about our company',
-              onTap: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => AboutPage(onNavigateToTab: widget.onNavigateToTab))),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      AboutPage(onNavigateToTab: widget.onNavigateToTab),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -66,8 +68,13 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.help_outline,
               title: 'How It Works',
               subtitle: 'Learn how to use the app',
-              onTap: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => HowItWorksPage(onNavigateToTab: widget.onNavigateToTab))),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      HowItWorksPage(onNavigateToTab: widget.onNavigateToTab),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -76,8 +83,14 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.contact_support_outlined,
               title: 'Contact & Support',
               subtitle: 'Get help and reach out to us',
-              onTap: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => ContactSupportPage(onNavigateToTab: widget.onNavigateToTab))),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ContactSupportPage(
+                    onNavigateToTab: widget.onNavigateToTab,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -86,8 +99,13 @@ class _MorePageState extends State<MorePage> {
               icon: Icons.gavel,
               title: 'Legal',
               subtitle: 'Privacy policy and terms',
-              onTap: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => LegalPage(onNavigateToTab: widget.onNavigateToTab))),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      LegalPage(onNavigateToTab: widget.onNavigateToTab),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -99,23 +117,33 @@ class _MorePageState extends State<MorePage> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(30),
-                      child: Image.asset('assets/images/atfa-app-icon.png', width: 140, height: 140),
+                      child: Image.asset(
+                        'assets/images/atfa-app-icon.png',
+                        width: 140,
+                        height: 140,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'Intelligent Automobile Diagnostic System',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     GestureDetector(
                       onLongPress: () => Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const DongleInfoPage()),
+                        MaterialPageRoute(
+                          builder: (_) => const DongleInfoPage(),
+                        ),
                       ),
                       child: Text(
                         'Version 1.0.0',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey[600],
+                        ),
                       ),
                     ),
                   ],
@@ -187,19 +215,11 @@ class _MorePageState extends State<MorePage> {
   }
 }
 
-// ── Account section widget ────────────────────────────────────────────────────
-class _AccountSection extends StatefulWidget {
-  final AuthService auth;
-  const _AccountSection({required this.auth});
+// ── Plan section ──────────────────────────────────────────────────────────────
+class _PlanSection extends StatelessWidget {
+  const _PlanSection();
 
-  @override
-  State<_AccountSection> createState() => _AccountSectionState();
-}
-
-class _AccountSectionState extends State<_AccountSection> {
-  final _entitlements = EntitlementService();
-
-  Widget _aiAccess(Entitlement? entitlement) {
+  Widget _aiAccess(BuildContext context, Entitlement? entitlement) {
     if (entitlement != null && entitlement.isActiveNow) {
       final end = entitlement.endsAt;
       return Column(
@@ -236,7 +256,10 @@ class _AccountSectionState extends State<_AccountSection> {
             children: [
               Icon(Icons.lock_outline, color: Colors.grey[600], size: 18),
               const SizedBox(width: 6),
-              const Text('Included AI period ended', style: TextStyle(fontSize: 14)),
+              const Text(
+                'Included AI period ended',
+                style: TextStyle(fontSize: 14),
+              ),
             ],
           ),
           Padding(
@@ -280,157 +303,118 @@ class _AccountSectionState extends State<_AccountSection> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<Entitlement?>(
-      valueListenable: _entitlements.current,
-      builder: (context, entitlement, _) => _buildCard(context, entitlement),
-    );
+  String _planLabel(Entitlement? entitlement) {
+    if (entitlement == null || !entitlement.isActiveNow) return 'Free';
+    return entitlement.source == 'subscription'
+        ? 'Pro'
+        : 'Included with your dongle';
   }
 
-  Widget _buildCard(BuildContext context, Entitlement? entitlement) {
-    final isPro = entitlement?.source == 'subscription' && entitlement!.isActiveNow;
-    final isAnon = widget.auth.isAnonymous;
-    final isSignedIn = widget.auth.isSignedIn && !isAnon;
-
-    // ── Not signed in (anonymous) ─────────────────────────────────────────────
-    if (!isSignedIn) {
-      return Card(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+  @override
+  Widget build(BuildContext context) {
+    // The session can appear after launch, so rebuild when auth changes.
+    return StreamBuilder(
+      stream: SupabaseService.client.auth.onAuthStateChange,
+      builder: (context, _) => ValueListenableBuilder<Entitlement?>(
+        valueListenable: EntitlementService().current,
+        builder: (context, entitlement, _) {
+          final supportId = SupabaseService.supportId;
+          final isPro =
+              entitlement?.source == 'subscription' && entitlement!.isActiveNow;
+          return Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentOrange.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.person_outline, color: AppTheme.accentOrange, size: 24),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      const Text('No Account', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text('Optional \u2014 keeps your access if you change phone',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[500])),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _aiAccess(entitlement),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage())),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentOrange,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  child: const Text('Create Free Account', style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignInPage())),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.primarySlate,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    side: BorderSide(color: Colors.grey[300]!),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  child: const Text('Sign In'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // ── Signed in ─────────────────────────────────────────────────────────────
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isPro
-                        ? AppTheme.accentOrange.withValues(alpha: 0.12)
-                        : AppTheme.primarySlate.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isPro ? Icons.workspace_premium : Icons.person,
-                    color: isPro ? AppTheme.accentOrange : AppTheme.primarySlate,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.auth.currentUser?.email ?? '',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        isPro ? 'Pro Plan' : 'Free Plan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isPro ? AppTheme.accentOrange : Colors.grey[500],
-                          fontWeight: isPro ? FontWeight.bold : FontWeight.normal,
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: isPro
+                              ? AppTheme.accentOrange.withValues(alpha: 0.12)
+                              : AppTheme.primarySlate.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isPro
+                              ? Icons.workspace_premium
+                              : Icons.verified_outlined,
+                          color: isPro
+                              ? AppTheme.accentOrange
+                              : AppTheme.primarySlate,
+                          size: 24,
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Your plan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            _planLabel(entitlement),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-            _aiAccess(entitlement),
-
-            const Divider(height: 28),
-            InkWell(
-              onTap: () async {
-                await widget.auth.signOut();
-                await SupabaseService.ensureSession();
-                if (mounted) setState(() {});
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 18, color: Colors.grey[600]),
-                    const SizedBox(width: 8),
-                    Text('Sign Out', style: TextStyle(fontSize: 14, color: Colors.grey[700])),
+                  const SizedBox(height: 16),
+                  _aiAccess(context, entitlement),
+                  if (supportId != null) ...[
+                    const Divider(height: 28),
+                    Row(
+                      children: [
+                        Text(
+                          'Support ID',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        const Spacer(),
+                        SelectableText(
+                          supportId,
+                          style: const TextStyle(
+                            fontFamily: 'Courier',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Copy',
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.copy, size: 18),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: supportId));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Support ID copied'),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../services/supabase_service.dart';
 import '../config/app_theme.dart';
 
 class ContactSupportPage extends StatelessWidget {
@@ -95,7 +96,9 @@ class ContactSupportPage extends StatelessWidget {
               description: 'Technical support and troubleshooting assistance',
               onTap: () => _launchEmail(
                 'support@atfagildar.ca',
-                subject: 'Support Request',
+                subject: SupabaseService.supportId == null
+                    ? 'Support Request'
+                    : 'Support Request (ID: ${SupabaseService.supportId})',
               ),
             ),
             const SizedBox(height: 12),

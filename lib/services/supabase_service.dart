@@ -32,9 +32,9 @@ class SupabaseService {
   static Future<void> ensureSession() async {
     if (client.auth.currentSession == null) {
       try {
-        await client.auth
-            .signInAnonymously()
-            .timeout(const Duration(seconds: 10));
+        await client.auth.signInAnonymously().timeout(
+          const Duration(seconds: 10),
+        );
       } on TimeoutException {
         debugPrint('Supabase anonymous sign-in timed out. Continuing offline.');
       } on AuthException catch (e) {
@@ -47,6 +47,12 @@ class SupabaseService {
         );
       }
     }
+  }
+
+  /// Short code the user can quote to support; the start of their user id.
+  static String? get supportId {
+    final id = client.auth.currentUser?.id;
+    return id == null ? null : id.substring(0, 8).toUpperCase();
   }
 
   // ── Auth shortcuts ──────────────────────────────────────────────────────────
