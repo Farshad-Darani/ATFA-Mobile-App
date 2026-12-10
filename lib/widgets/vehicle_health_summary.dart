@@ -10,6 +10,8 @@ class VehicleHealthSummary extends StatelessWidget {
   final bool isPaused;
   final bool isSavedSnapshot;
 
+  final bool aiLocked;
+
   const VehicleHealthSummary({
     super.key,
     required this.data,
@@ -18,6 +20,7 @@ class VehicleHealthSummary extends StatelessWidget {
     this.onAskAI,
     this.isPaused = false,
     this.isSavedSnapshot = false,
+    this.aiLocked = false,
   });
 
   @override
@@ -61,11 +64,16 @@ class VehicleHealthSummary extends StatelessWidget {
                 if (isArchivedState)
                   Container(
                     margin: const EdgeInsets.only(right: 10),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Text(
                       isSavedSnapshot ? 'SAVED' : 'PAUSED',
@@ -135,13 +143,66 @@ class VehicleHealthSummary extends StatelessWidget {
                 ),
               ],
             ),
-            if (aiInsightLoading || aiInsight != null) ...[
+            if (aiLocked) ...[
               const SizedBox(height: 16),
               const Divider(color: Colors.white54),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.auto_awesome, color: Colors.white70, size: 14),
+                  const Icon(
+                    Icons.fact_check_outlined,
+                    color: Colors.white70,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Quick check',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                analyzer.healthNote(data),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+              if (onAskAI != null) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: onAskAI,
+                    child: Text(
+                      'Full AI explanation on the Diagnose tab \u203a',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ] else if (aiInsightLoading || aiInsight != null) ...[
+              const SizedBox(height: 16),
+              const Divider(color: Colors.white54),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white70,
+                    size: 14,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'AI Insight',
@@ -217,7 +278,11 @@ class VehicleHealthSummary extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 4),
-                          Icon(Icons.arrow_forward, color: Colors.white, size: 12),
+                          Icon(
+                            Icons.arrow_forward,
+                            color: Colors.white,
+                            size: 12,
+                          ),
                         ],
                       ),
                     ),
@@ -244,7 +309,10 @@ class VehicleHealthSummary extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('• ', style: TextStyle(color: Colors.white)),
+                          const Text(
+                            '• ',
+                            style: TextStyle(color: Colors.white),
+                          ),
                           Expanded(
                             child: Text(
                               rec,

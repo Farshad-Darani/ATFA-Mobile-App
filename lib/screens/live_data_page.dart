@@ -6,6 +6,7 @@ import '../services/bluetooth_service.dart' as bt_service;
 import '../services/ai_service.dart';
 import '../services/diagnostic_analyzer.dart' as diag;
 import '../services/dtc_descriptions.dart';
+import '../services/entitlement_service.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/engine_codes_card.dart';
 import '../widgets/engine_codes_sheet.dart';
@@ -40,6 +41,14 @@ class _LiveDataPageState extends State<LiveDataPage>
   String? _aiInsight;
   bool _aiInsightLoading = false;
   DateTime? _lastInsightFetch;
+  String? _lastHealthSignature;
+  final _entitlements = EntitlementService();
+
+  // The insight is a paid AI call: refresh on a slow clock, or sooner when the health picture changes.
+  static const _insightEvery = Duration(minutes: 4);
+  static const _insightMinGap = Duration(seconds: 60);
+
+  bool get _aiActive => _entitlements.current.value?.isActiveNow ?? false;
   late AnimationController _rotationController;
   bool _useCelsius = true; // Temperature unit preference
   bool _useKmh = true; // Speed unit preference
@@ -52,6 +61,7 @@ class _LiveDataPageState extends State<LiveDataPage>
     super.initState();
     _loadPreferences();
     _bluetoothService.connectionState.addListener(_onConnectionChanged);
+    _entitlements.current.addListener(_onEntitlementChanged);
     // Cover an adapter that connected before this page was built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _bluetoothService.isConnected) _startDataStream();
@@ -179,23 +189,47 @@ class _LiveDataPageState extends State<LiveDataPage>
     });
   }
 
-  // Refresh AI insight at most once every 30 seconds
+  void _onEntitlementChanged() {
+    if (!mounted) return;
+    setState(() {
+      if (_aiActive) {
+        _lastInsightFetch = null;
+        _lastHealthSignature = null;
+      } else {
+        _aiInsight = null;
+        _aiInsightLoading = false;
+      }
+    });
+  }
+
+  // Refresh AI insight on a slow clock, or sooner when warnings change.
   Future<void> _maybeRefreshInsight() async {
+    if (!_aiActive || _aiInsightLoading) return;
     final now = DateTime.now();
-    if (_aiInsightLoading) return;
-    if (_lastInsightFetch != null &&
-        now.difference(_lastInsightFetch!).inSeconds < 30) {
-      return;
-    }
+    final report = diag.DiagnosticAnalyzer().analyzeVehicleHealth(_currentData);
+    final signature = '${report.criticalIssues}/${report.warnings}';
+    final since = _lastInsightFetch == null
+        ? null
+        : now.difference(_lastInsightFetch!);
+    final due =
+        since == null ||
+        since >= _insightEvery ||
+        (signature != _lastHealthSignature && since >= _insightMinGap);
+    if (!due) return;
+
     _lastInsightFetch = now;
+    _lastHealthSignature = signature;
     setState(() => _aiInsightLoading = true);
     final insight = await _aiService.getQuickInsight(_currentData);
-    if (mounted) {
-      setState(() {
-        _aiInsight = insight;
-        _aiInsightLoading = false;
-      });
+    if (!mounted) return;
+    if (insight.isEmpty) {
+      // The server refused: re-check the entitlement instead of showing an error as an insight.
+      unawaited(_entitlements.refresh());
     }
+    setState(() {
+      _aiInsight = insight.isEmpty ? null : insight;
+      _aiInsightLoading = false;
+    });
   }
 
   @override
@@ -417,6 +451,7 @@ class _LiveDataPageState extends State<LiveDataPage>
             data: _currentData,
             aiInsight: _aiInsight,
             aiInsightLoading: _aiInsightLoading,
+            aiLocked: !_aiActive,
             onAskAI: widget.onNavigateToAI,
             isPaused: _isPaused,
             isSavedSnapshot: hasSavedSnapshot,
@@ -552,6 +587,7 @@ class _LiveDataPageState extends State<LiveDataPage>
   @override
   void dispose() {
     _bluetoothService.connectionState.removeListener(_onConnectionChanged);
+    _entitlements.current.removeListener(_onEntitlementChanged);
     _rotationController.dispose();
     super.dispose();
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -44,7 +45,7 @@ class ActivationOutcome {
   final bool manual;
 }
 
-class EntitlementService {
+class EntitlementService with WidgetsBindingObserver {
   static final EntitlementService _instance = EntitlementService._internal();
   factory EntitlementService() => _instance;
   EntitlementService._internal();
@@ -69,6 +70,7 @@ class EntitlementService {
     await _activateStoredSerialIfLocked();
 
     _bluetooth.dongleSerial.addListener(_onDongleSerial);
+    WidgetsBinding.instance.addObserver(this);
     SupabaseService.client.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.signedIn ||
           state.event == AuthChangeEvent.signedOut) {
@@ -81,6 +83,12 @@ class EntitlementService {
     current.value = null;
     await refresh();
     await _activateStoredSerialIfLocked();
+  }
+
+  // Catches changes made elsewhere, such as a refund or a subscription on another phone.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(refresh());
   }
 
   // A new account on the same phone gets the dongle's remaining time without reconnecting.

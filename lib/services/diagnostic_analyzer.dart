@@ -232,6 +232,62 @@ class DiagnosticAnalyzer {
         : (severe ? 'Very low' : 'Low');
   }
 
+  /// One plain sentence about the car's current state, from the readings alone.
+  String healthNote(Map<String, dynamic> data) {
+    const names = {
+      'coolantTemp': 'Coolant temperature',
+      'batteryVoltage': 'Battery voltage',
+      'rpm': 'Engine speed',
+      'engineLoad': 'Engine load',
+      'throttlePosition': 'Throttle position',
+      'intakeAirTemp': 'Intake air temperature',
+      'oilTemp': 'Oil temperature',
+      'fuelLevel': 'Fuel level',
+    };
+
+    String? critical;
+    String? warning;
+    var readings = 0;
+    for (final entry in names.entries) {
+      final raw = data[entry.key];
+      if (raw is! num) continue;
+      readings++;
+      final value = raw.toDouble();
+      final status = analyzeParameter(entry.key, value);
+      final level = status.level;
+      if (status.implausible ||
+          (level != DiagnosticLevel.critical &&
+              level != DiagnosticLevel.warning)) {
+        continue;
+      }
+
+      final label = (levelLabel(entry.key, value, level) ?? '').toLowerCase();
+      final unit = _parameterRanges[entry.key]?.unit ?? '';
+      final number = entry.key == 'batteryVoltage'
+          ? value.toStringAsFixed(1)
+          : value.round().toString();
+      final shown = unit == '%' || unit == 'V'
+          ? '$number$unit'
+          : '$number $unit';
+      final sentence = '${entry.value} is $label ($shown)';
+
+      if (level == DiagnosticLevel.critical) {
+        critical ??= '$sentence. Have it checked soon.';
+      } else {
+        warning ??= '$sentence. Keep an eye on it.';
+      }
+    }
+
+    if (critical != null) return critical;
+    final codes = data['errorCodes'];
+    if (codes is List && codes.isNotEmpty) {
+      return '${codes.length} fault ${codes.length == 1 ? 'code is' : 'codes are'} '
+          'stored. See Engine Codes below.';
+    }
+    if (warning != null) return warning;
+    return readings == 0 ? 'No readings yet.' : 'All readings look normal.';
+  }
+
   /// Analyze overall vehicle health
   VehicleHealthReport analyzeVehicleHealth(Map<String, dynamic> data) {
     List<ParameterStatus> analyses = [];
