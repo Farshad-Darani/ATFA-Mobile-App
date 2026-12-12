@@ -1,215 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../config/app_info.dart';
 import '../config/app_theme.dart';
 import '../services/supabase_service.dart';
 import '../services/entitlement_service.dart';
 import '../widgets/ai_access_widgets.dart';
+import '../widgets/menu_row.dart';
 import 'settings_page.dart';
 import 'about_page.dart';
 import 'how_it_works_page.dart';
 import 'contact_support_page.dart';
-import 'legal_page.dart';
 import 'dongle_info_page.dart';
 
-class MorePage extends StatefulWidget {
+class MorePage extends StatelessWidget {
   final Function(int) onNavigateToTab;
 
   const MorePage({super.key, required this.onNavigateToTab});
 
-  @override
-  State<MorePage> createState() => _MorePageState();
-}
+  void _open(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
 
-class _MorePageState extends State<MorePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('More')),
-      body: SingleChildScrollView(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _PlanSection(),
-            const SizedBox(height: 16),
-
-            _buildMenuCard(
-              context: context,
-              icon: Icons.settings,
-              title: 'Settings',
-              subtitle: 'Customize your experience',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      SettingsPage(onNavigateToTab: widget.onNavigateToTab),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _buildMenuCard(
-              context: context,
-              icon: Icons.info_outline,
-              title: 'About ATFA',
-              subtitle: 'Learn more about our company',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      AboutPage(onNavigateToTab: widget.onNavigateToTab),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _buildMenuCard(
-              context: context,
-              icon: Icons.help_outline,
-              title: 'How It Works',
-              subtitle: 'Learn how to use the app',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      HowItWorksPage(onNavigateToTab: widget.onNavigateToTab),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _buildMenuCard(
-              context: context,
-              icon: Icons.contact_support_outlined,
-              title: 'Contact & Support',
-              subtitle: 'Get help and reach out to us',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ContactSupportPage(
-                    onNavigateToTab: widget.onNavigateToTab,
+        children: [
+          const _PlanSection(),
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                MenuRow(
+                  icon: Icons.settings_outlined,
+                  title: 'Settings',
+                  subtitle: 'Customize your experience',
+                  onTap: () => _open(
+                    context,
+                    SettingsPage(onNavigateToTab: onNavigateToTab),
                   ),
                 ),
-              ),
+                const Divider(height: 1, indent: 72),
+                MenuRow(
+                  icon: Icons.help_outline,
+                  title: 'How it works',
+                  subtitle: 'Setup guide and what the readings mean',
+                  onTap: () => _open(context, const HowItWorksPage()),
+                ),
+                const Divider(height: 1, indent: 72),
+                MenuRow(
+                  icon: Icons.support_agent_outlined,
+                  title: 'Contact & support',
+                  subtitle: 'Get help or report a problem',
+                  onTap: () => _open(context, const ContactSupportPage()),
+                ),
+                const Divider(height: 1, indent: 72),
+                MenuRow(
+                  icon: Icons.info_outline,
+                  title: 'About & legal',
+                  subtitle: 'Company, privacy policy, terms',
+                  onTap: () => _open(context, const AboutPage()),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-
-            _buildMenuCard(
-              context: context,
-              icon: Icons.gavel,
-              title: 'Legal',
-              subtitle: 'Privacy policy and terms',
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      LegalPage(onNavigateToTab: widget.onNavigateToTab),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // ── App logo & title ──────────────────────────────────────────────
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
-                      child: Image.asset(
-                        'assets/images/atfa-app-icon.png',
-                        width: 140,
-                        height: 140,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Intelligent Automobile Diagnostic System',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onLongPress: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const DongleInfoPage(),
-                        ),
-                      ),
-                      child: Text(
-                        'Version 1.0.0',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMenuCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : AppTheme.primarySlate.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white
-                      : AppTheme.primarySlate,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: Colors.grey[400]),
-            ],
           ),
-        ),
+          const SizedBox(height: 24),
+          // Long-press opens the dongle test screen used for support.
+          GestureDetector(
+            onLongPress: () => _open(context, const DongleInfoPage()),
+            child: Center(
+              child: Text(
+                'ATFA \u00b7 v$appVersion',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -321,6 +190,9 @@ class _PlanSection extends StatelessWidget {
           final supportId = SupabaseService.supportId;
           final isPro =
               entitlement?.source == 'subscription' && entitlement!.isActiveNow;
+          final neutral = Theme.of(context).brightness == Brightness.dark
+              ? Colors.white
+              : AppTheme.primarySlate;
           return Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -337,16 +209,14 @@ class _PlanSection extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: isPro
                               ? AppTheme.accentOrange.withValues(alpha: 0.12)
-                              : AppTheme.primarySlate.withValues(alpha: 0.1),
+                              : neutral.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           isPro
                               ? Icons.workspace_premium
                               : Icons.verified_outlined,
-                          color: isPro
-                              ? AppTheme.accentOrange
-                              : AppTheme.primarySlate,
+                          color: isPro ? AppTheme.accentOrange : neutral,
                           size: 24,
                         ),
                       ),

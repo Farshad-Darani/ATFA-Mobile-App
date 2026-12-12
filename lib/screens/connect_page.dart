@@ -713,12 +713,7 @@ class _ConnectPageState extends State<ConnectPage> {
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  ContactSupportPage(
-                                                    onNavigateToTab:
-                                                        widget
-                                                            .onNavigateToTab ??
-                                                        (int index) {},
-                                                  ),
+                                                  const ContactSupportPage(),
                                             ),
                                           );
                                         },

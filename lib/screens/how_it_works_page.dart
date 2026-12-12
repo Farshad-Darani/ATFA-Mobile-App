@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import '../config/app_theme.dart';
 
 class HowItWorksPage extends StatelessWidget {
-  final Function(int) onNavigateToTab;
-
-  const HowItWorksPage({super.key, required this.onNavigateToTab});
+  const HowItWorksPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -296,34 +294,6 @@ class HowItWorksPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2, // More tab is selected
-        onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-          onNavigateToTab(index);
-        },
-        backgroundColor: const Color(0xFF1E293B),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: const Color(0xFF94A3B8),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bluetooth_searching),
-            activeIcon: Icon(Icons.bluetooth_connected),
-            label: 'Connect',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Live Data',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz_outlined),
-            activeIcon: Icon(Icons.more_horiz),
-            label: 'More',
-          ),
-        ],
       ),
     );
   }

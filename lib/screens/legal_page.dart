@@ -1,244 +1,4 @@
 import 'package:flutter/material.dart';
-import '../config/app_theme.dart';
-
-class LegalPage extends StatelessWidget {
-  final Function(int) onNavigateToTab;
-
-  const LegalPage({super.key, required this.onNavigateToTab});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Legal'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Introduction Card
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.gavel,
-                      size: 48,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white
-                          : AppTheme.primarySlate,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Legal Information',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Your privacy and rights matter to us. Review our policies below.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Privacy Policy Section
-            _buildLegalCard(
-              context: context,
-              icon: Icons.privacy_tip_outlined,
-              title: 'Privacy Policy',
-              subtitle: 'How we handle your data',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const PrivacyPolicyPage(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-
-            // Terms of Service Section
-            _buildLegalCard(
-              context: context,
-              icon: Icons.description_outlined,
-              title: 'Terms of Service',
-              subtitle: 'Usage terms and conditions',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const TermsOfServicePage(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-
-            // Open Source Licenses Section
-            _buildLegalCard(
-              context: context,
-              icon: Icons.code,
-              title: 'Open Source Licenses',
-              subtitle: 'Third-party software licenses',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const LicensePage(
-                      applicationName: 'ATFA',
-                      applicationVersion: '1.0.0',
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-
-            // Copyright Notice
-            Card(
-              color: const Color(0xFF2196F3).withValues(alpha: 0.05),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      '© 2023-2025',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'ATFA GILDAR DIAGNOSTICS INC.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'All rights reserved.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2, // More tab is selected
-        onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-          onNavigateToTab(index);
-        },
-        backgroundColor: const Color(0xFF1E293B),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: const Color(0xFF94A3B8),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bluetooth_searching),
-            activeIcon: Icon(Icons.bluetooth_connected),
-            label: 'Connect',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Live Data',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz_outlined),
-            activeIcon: Icon(Icons.more_horiz),
-            label: 'More',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegalCard({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : AppTheme.primarySlate.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white
-                      : AppTheme.primarySlate,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: Colors.grey[400]),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // Privacy Policy Page
 class PrivacyPolicyPage extends StatelessWidget {
@@ -256,7 +16,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             _buildSection(
               context: context,
               title: 'Effective Date',
-              content: 'December 14, 2025',
+              content: 'December 12, 2026',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -270,28 +30,28 @@ class PrivacyPolicyPage extends StatelessWidget {
               context: context,
               title: 'Information We Collect',
               content:
-                  'Device Information: We may collect information about your mobile device, including device type, operating system, and unique device identifiers.\n\nVehicle Diagnostic Data: The App collects real-time diagnostic data from your vehicle via the OBD-II dongle, including but not limited to RPM, speed, engine temperature, throttle position, battery voltage, error codes, and other performance metrics.\n\nUsage Data: We may collect information about how you interact with the App, including features used, session duration, and app performance data.\n\nLocation Data: With your permission, we may collect location information to provide location-based services.',
+                  'Device and app information: your device type, operating system and app version, used to keep the App working and to help with support requests.\n\nAnonymous identifier: the App creates an anonymous identifier for your installation. We do not ask you to create an account, so we do not collect your name, email address or password in the App.\n\nDongle serial number: when you connect an ATFA dongle, the App reads its serial number and sends it to our servers to activate the AI diagnosis period included with the dongle.\n\nVehicle diagnostic data: the App reads live data from your vehicle through the dongle, such as RPM, speed, temperatures, battery voltage, fuel trims and fault codes. This data is shown on your device. When you use AI diagnosis, a summary of your current readings and fault codes is sent to our servers and to our AI provider to produce the analysis (see below).\n\nPurchases: if you subscribe, the purchase is handled by Apple or Google. We receive confirmation of your subscription status, not your payment details.\n\nBluetooth: the App uses Bluetooth to find and connect to your dongle. On some Android versions the system links Bluetooth scanning to the location permission; the App does not collect or store your location.',
             ),
             const SizedBox(height: 16),
             _buildSection(
               context: context,
               title: 'How We Use Your Information',
               content:
-                  'We use the information we collect to:\n\n• Provide and maintain the App\'s functionality\n• Display real-time vehicle diagnostics and health information\n• Analyze and improve App performance\n• Provide customer support\n• Detect and prevent technical issues\n• Comply with legal obligations',
+                  'We use the information we collect to:\n\n• Provide and maintain the App\'s functionality\n• Display real-time vehicle diagnostics and health information\n• Activate and manage your AI diagnosis access and subscription status\n• Generate AI analyses of your vehicle data when you request them\n• Analyze and improve App performance\n• Provide customer support\n• Detect and prevent misuse and technical issues\n• Comply with legal obligations',
             ),
             const SizedBox(height: 16),
             _buildSection(
               context: context,
               title: 'Data Storage and Processing',
               content:
-                  'Vehicle diagnostic data is processed locally on your device. We do not automatically transmit or store your vehicle data on our servers unless you explicitly choose to share diagnostic reports with our support team.\n\nAny data shared with us for support purposes is stored securely and only accessible to authorized personnel.',
+                  'Live readings are processed on your device. Our servers store your anonymous identifier, the serial numbers of dongles you have activated, and your AI access status.\n\nWhen you use AI diagnosis, a summary of your readings and fault codes is sent through our servers to Google\'s Gemini API, which generates the response. We do not store the contents of these AI requests in our database, and Google processes them under its own API terms.\n\nAny information you send to our support team is stored securely and is accessible only to authorized personnel.',
             ),
             const SizedBox(height: 16),
             _buildSection(
               context: context,
               title: 'Information Sharing',
               content:
-                  'We do not sell, trade, or rent your personal information to third parties. We may share information only in the following circumstances:\n\n• With your explicit consent\n• To comply with legal obligations or respond to lawful requests\n• To protect our rights, privacy, safety, or property\n• With service providers who assist us in operating the App (under strict confidentiality agreements)',
+                  'We do not sell, trade, or rent your personal information to third parties. We may share information only in the following circumstances:\n\n• With your explicit consent\n• To comply with legal obligations or respond to lawful requests\n• To protect our rights, privacy, safety, or property\n• With service providers who help us operate the App: Supabase (hosting and database), Google (AI processing), and Apple and Google (app stores and payments)',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -305,7 +65,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               context: context,
               title: 'Your Rights',
               content:
-                  'You have the right to:\n\n• Access your personal information\n• Request correction of inaccurate data\n• Request deletion of your data\n• Withdraw consent for data processing\n• Object to certain data processing activities',
+                  'You have the right to:\n\n• Access your personal information\n• Request correction of inaccurate data\n• Request deletion of your data\n• Withdraw consent for data processing\n• Object to certain data processing activities\n\nTo make a request, email us and include the Support ID shown in the App under More, so we can find the data linked to your installation.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -381,7 +141,7 @@ class TermsOfServicePage extends StatelessWidget {
             _buildSection(
               context: context,
               title: 'Effective Date',
-              content: 'December 14, 2025',
+              content: 'December 12, 2026',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -402,7 +162,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Hardware Requirements',
               content:
-                  'The App requires a compatible OBD-II Bluetooth dongle to function properly. ATFA sells branded dongles, but the App may work with other OBD-II devices. You are responsible for ensuring compatibility and proper installation of any hardware used with the App.',
+                  'The App is designed to work with the ATFA OBD-II Bluetooth dongle. Other OBD-II adapters may connect but are not supported, and AI diagnosis is available only with an activated ATFA dongle. You are responsible for the proper installation and use of the hardware.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -416,7 +176,14 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Diagnostic Information',
               content:
-                  'The App provides diagnostic information for informational purposes only. It is not a substitute for professional automotive diagnosis and repair. You should:\n\n• Consult qualified automotive professionals for critical vehicle issues\n• Not rely solely on the App for safety-critical decisions\n• Understand that diagnostic codes require professional interpretation\n• Use the App as a supplementary tool, not a replacement for professional service',
+                  'The App provides diagnostic information for informational purposes only. It is not a substitute for professional automotive diagnosis and repair. You should:\n\n• Consult qualified automotive professionals for critical vehicle issues\n• Not rely solely on the App for safety-critical decisions\n• Understand that diagnostic codes require professional interpretation\n• Understand that AI-generated analysis can contain errors\n• Use the App as a supplementary tool, not a replacement for professional service',
+            ),
+            const SizedBox(height: 16),
+            _buildSection(
+              context: context,
+              title: 'AI Diagnosis and Subscriptions',
+              content:
+                  'AI diagnosis is included for a limited period with each ATFA dongle, starting when the dongle is first activated in the App. After that period, AI diagnosis will require a paid subscription offered through the Apple App Store or Google Play. Subscriptions are billed, renewed, cancelled and refunded under the store\'s rules, and you can manage or cancel them in your store account settings.\n\nLive data, fault codes and the vehicle health score remain available without a subscription.',
             ),
             const SizedBox(height: 16),
             _buildSection(

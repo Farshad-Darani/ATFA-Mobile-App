@@ -4,9 +4,7 @@ import '../services/supabase_service.dart';
 import '../config/app_theme.dart';
 
 class ContactSupportPage extends StatelessWidget {
-  final Function(int) onNavigateToTab;
-
-  const ContactSupportPage({super.key, required this.onNavigateToTab});
+  const ContactSupportPage({super.key});
 
   Future<void> _launchUrl(String urlString) async {
     final Uri url = Uri.parse(urlString);
@@ -115,79 +113,6 @@ class ContactSupportPage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // Help Resources Section
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? Colors.white.withValues(alpha: 0.1)
-                                : AppTheme.primarySlate.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.help_center_outlined,
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? Colors.white
-                                : AppTheme.primarySlate,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Help Resources',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _buildHelpItem(
-                      context: context,
-                      icon: Icons.quiz_outlined,
-                      title: 'Frequently Asked Questions',
-                      description:
-                          'Find quick answers to common questions about the app, dongle setup, and diagnostics.',
-                    ),
-                    const Divider(height: 24),
-                    _buildHelpItem(
-                      context: context,
-                      icon: Icons.book_outlined,
-                      title: 'User Guide',
-                      description:
-                          'Step-by-step instructions for getting started and using all features.',
-                    ),
-                    const Divider(height: 24),
-                    _buildHelpItem(
-                      context: context,
-                      icon: Icons.code_outlined,
-                      title: 'Error Code Reference',
-                      description:
-                          'Lookup diagnostic trouble codes (DTCs) and understand what they mean.',
-                    ),
-                    const Divider(height: 24),
-                    _buildHelpItem(
-                      context: context,
-                      icon: Icons.build_outlined,
-                      title: 'Troubleshooting',
-                      description:
-                          'Solutions for connection issues, data problems, and common errors.',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
             // Location Card
             Card(
               child: Padding(
@@ -226,34 +151,6 @@ class ContactSupportPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2, // More tab is selected
-        onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-          onNavigateToTab(index);
-        },
-        backgroundColor: const Color(0xFF1E293B),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: const Color(0xFF94A3B8),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bluetooth_searching),
-            activeIcon: Icon(Icons.bluetooth_connected),
-            label: 'Connect',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Live Data',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz_outlined),
-            activeIcon: Icon(Icons.more_horiz),
-            label: 'More',
-          ),
-        ],
       ),
     );
   }
@@ -316,47 +213,6 @@ class ContactSupportPage extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildHelpItem({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String description,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          color: Theme.of(context).brightness == Brightness.dark
-              ? Colors.white
-              : AppTheme.primarySlate,
-          size: 20,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                description,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
