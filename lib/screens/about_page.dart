@@ -10,7 +10,7 @@ class AboutPage extends StatelessWidget {
 
   Future<void> _openWebsite() async {
     await launchUrl(
-      Uri.parse('https://www.atfagildar.ca'),
+      Uri.parse('https://atfa.app'),
       mode: LaunchMode.externalApplication,
     );
   }
@@ -88,7 +88,7 @@ class AboutPage extends StatelessWidget {
                 MenuRow(
                   icon: Icons.language,
                   title: 'Website',
-                  subtitle: 'www.atfagildar.ca',
+                  subtitle: 'atfa.app',
                   external: true,
                   onTap: _openWebsite,
                 ),

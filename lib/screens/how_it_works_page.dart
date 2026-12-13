@@ -284,7 +284,7 @@ class HowItWorksPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Contact our support team at support@atfagildar.ca\nOr visit www.atfagildar.ca for more resources',
+                      'Contact our support team at support@atfa.app\nOr visit atfa.app for more resources',
                       style: Theme.of(context).textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),

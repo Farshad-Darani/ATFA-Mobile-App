@@ -79,9 +79,9 @@ class ContactSupportPage extends StatelessWidget {
               context: context,
               icon: Icons.language,
               title: 'Visit Our Website',
-              subtitle: 'www.atfagildar.ca',
+              subtitle: 'atfa.app',
               description: 'Browse our products, resources, and latest updates',
-              onTap: () => _launchUrl('https://www.atfagildar.ca'),
+              onTap: () => _launchUrl('https://atfa.app'),
             ),
             const SizedBox(height: 12),
 
@@ -90,10 +90,10 @@ class ContactSupportPage extends StatelessWidget {
               context: context,
               icon: Icons.email_outlined,
               title: 'Support Email',
-              subtitle: 'support@atfagildar.ca',
+              subtitle: 'support@atfa.app',
               description: 'Technical support and troubleshooting assistance',
               onTap: () => _launchEmail(
-                'support@atfagildar.ca',
+                'support@atfa.app',
                 subject: SupabaseService.supportId == null
                     ? 'Support Request'
                     : 'Support Request (ID: ${SupabaseService.supportId})',
@@ -106,10 +106,10 @@ class ContactSupportPage extends StatelessWidget {
               context: context,
               icon: Icons.mail_outline,
               title: 'General Inquiries',
-              subtitle: 'info@atfagildar.ca',
+              subtitle: 'info@atfa.app',
               description:
                   'Questions about products, partnerships, or general information',
-              onTap: () => _launchEmail('info@atfagildar.ca'),
+              onTap: () => _launchEmail('info@atfa.app'),
             ),
             const SizedBox(height: 24),
 

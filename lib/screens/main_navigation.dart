@@ -76,7 +76,7 @@ class _MainNavigationState extends State<MainNavigation> {
             onNavigateToAI: () => _navigateToTab(2),
           ),
           DiagnosePage(onNavigateToConnect: () => _navigateToTab(0)),
-          MorePage(onNavigateToTab: _navigateToTab),
+          const MorePage(),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(

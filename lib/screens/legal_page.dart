@@ -86,7 +86,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               context: context,
               title: 'Contact Us',
               content:
-                  'If you have questions about this Privacy Policy, please contact us:\n\nEmail: info@atfagildar.ca\nWebsite: www.atfagildar.ca\n\nATFA GILDAR DIAGNOSTICS INC.\nVancouver, British Columbia, Canada',
+                  'If you have questions about this Privacy Policy, please contact us:\n\nEmail: privacy@atfa.app\nWebsite: atfa.app\n\nATFA GILDAR DIAGNOSTICS INC.\nVancouver, British Columbia, Canada',
             ),
           ],
         ),
@@ -232,7 +232,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Contact Information',
               content:
-                  'For questions about these Terms, contact us:\n\nEmail: info@atfagildar.ca\nWebsite: www.atfagildar.ca\n\nATFA GILDAR DIAGNOSTICS INC.\nVancouver, British Columbia, Canada',
+                  'For questions about these Terms, contact us:\n\nEmail: support@atfa.app\nWebsite: atfa.app\n\nATFA GILDAR DIAGNOSTICS INC.\nVancouver, British Columbia, Canada',
             ),
           ],
         ),

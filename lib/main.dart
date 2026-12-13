@@ -50,6 +50,8 @@ class ATFAApp extends StatefulWidget {
 
 class _ATFAAppState extends State<ATFAApp> {
   ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode get themeMode => _themeMode;
+
   @override
   void initState() {
     super.initState();

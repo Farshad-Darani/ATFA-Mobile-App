@@ -1,184 +1,138 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config/app_theme.dart';
 import '../main.dart';
 
 class SettingsPage extends StatefulWidget {
-  final Function(int) onNavigateToTab;
-
-  const SettingsPage({super.key, required this.onNavigateToTab});
+  const SettingsPage({super.key});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  // Settings state variables
-  bool _useCelsius = true; // Temperature unit
-  bool _useKmh = true; // Speed unit
-  bool _showNotifications = true;
-  bool _darkMode = false;
+  bool _useCelsius = true;
+  bool _useKmh = true;
 
   @override
   void initState() {
     super.initState();
     _loadPreferences();
-    // Initialize dark mode based on current theme
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final brightness = Theme.of(context).brightness;
-      setState(() {
-        _darkMode = brightness == Brightness.dark;
-      });
-    });
   }
 
   Future<void> _loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _useCelsius = prefs.getBool('useCelsius') ?? true;
       _useKmh = prefs.getBool('useKmh') ?? true;
     });
   }
 
-  Future<void> _saveTemperatureUnit(bool useCelsius) async {
+  Future<void> _saveBool(String key, bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('useCelsius', useCelsius);
-  }
-
-  Future<void> _saveSpeedUnit(bool useKmh) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('useKmh', useKmh);
+    await prefs.setBool(key, value);
   }
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ATFAApp.of(context)?.themeMode ?? ThemeMode.system;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SingleChildScrollView(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Units Section
-            _buildSectionCard(
-              title: 'Units',
-              children: [
-                _buildSwitchTile(
-                  title: 'Temperature',
-                  subtitle: _useCelsius ? 'Celsius (°C)' : 'Fahrenheit (°F)',
-                  icon: Icons.thermostat,
-                  value: _useCelsius,
-                  onChanged: (value) {
-                    setState(() {
-                      _useCelsius = value;
-                    });
-                    _saveTemperatureUnit(value);
+        children: [
+          _Section(
+            title: 'Units',
+            children: [
+              _SettingRow(
+                icon: Icons.thermostat,
+                title: 'Temperature',
+                control: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: true, label: Text('\u00b0C')),
+                    ButtonSegment(value: false, label: Text('\u00b0F')),
+                  ],
+                  selected: {_useCelsius},
+                  onSelectionChanged: (selection) {
+                    setState(() => _useCelsius = selection.first);
+                    _saveBool('useCelsius', selection.first);
                   },
                 ),
-                const Divider(height: 1),
-                _buildSwitchTile(
-                  title: 'Speed',
-                  subtitle: _useKmh ? 'Kilometers (km/h)' : 'Miles (mph)',
-                  icon: Icons.speed,
-                  value: _useKmh,
-                  onChanged: (value) {
-                    setState(() {
-                      _useKmh = value;
-                    });
-                    _saveSpeedUnit(value);
+              ),
+              const SizedBox(height: 16),
+              _SettingRow(
+                icon: Icons.speed,
+                title: 'Speed',
+                control: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: true, label: Text('km/h')),
+                    ButtonSegment(value: false, label: Text('mph')),
+                  ],
+                  selected: {_useKmh},
+                  onSelectionChanged: (selection) {
+                    setState(() => _useKmh = selection.first);
+                    _saveBool('useKmh', selection.first);
                   },
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Notifications Section
-            _buildSectionCard(
-              title: 'Notifications',
-              children: [
-                _buildSwitchTile(
-                  title: 'Enable Notifications',
-                  subtitle: 'Get alerts for critical issues',
-                  icon: Icons.notifications,
-                  value: _showNotifications,
-                  onChanged: (value) {
-                    setState(() {
-                      _showNotifications = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Appearance Section
-            _buildSectionCard(
-              title: 'Appearance',
-              children: [
-                _buildSwitchTile(
-                  title: 'Dark Mode',
-                  subtitle: _darkMode
-                      ? 'Dark theme enabled'
-                      : 'Light theme enabled',
-                  icon: Icons.dark_mode,
-                  value: _darkMode,
-                  onChanged: (value) {
-                    setState(() {
-                      _darkMode = value;
-                    });
-                    // Update app theme
-                    final appState = ATFAApp.of(context);
-                    appState?.setThemeMode(
-                      value ? ThemeMode.dark : ThemeMode.light,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2, // More tab is selected
-        onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-          widget.onNavigateToTab(index);
-        },
-        backgroundColor: const Color(0xFF1E293B),
-        selectedItemColor: Colors.white,
-        unselectedItemColor: const Color(0xFF94A3B8),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bluetooth_searching),
-            activeIcon: Icon(Icons.bluetooth_connected),
-            label: 'Connect',
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'Live Data',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz_outlined),
-            activeIcon: Icon(Icons.more_horiz),
-            label: 'More',
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Appearance',
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      icon: Icon(Icons.brightness_auto_outlined, size: 18),
+                      label: Text('System'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      icon: Icon(Icons.light_mode_outlined, size: 18),
+                      label: Text('Light'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      icon: Icon(Icons.dark_mode_outlined, size: 18),
+                      label: Text('Dark'),
+                    ),
+                  ],
+                  selected: {themeMode},
+                  onSelectionChanged: (selection) async {
+                    await ATFAApp.of(context)?.setThemeMode(selection.first);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'System follows your phone\'s light or dark setting.',
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildSectionCard({
-    required String title,
-    required List<Widget> children,
-  }) {
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -191,69 +145,40 @@ class _SettingsPageState extends State<SettingsPage> {
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             ...children,
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildSwitchTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : AppTheme.primarySlate.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white
-                  : AppTheme.primarySlate,
-              size: 24,
-            ),
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.title,
+    required this.control,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 22, color: Colors.grey[600]),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: const Color(0xFF2196F3),
-          ),
-        ],
-      ),
+        ),
+        control,
+      ],
     );
   }
 }
