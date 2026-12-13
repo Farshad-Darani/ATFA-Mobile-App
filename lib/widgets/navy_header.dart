@@ -17,7 +17,7 @@ class NavyHeader extends StatelessWidget {
   /// Icon in an orange circle, shown beside the text.
   final IconData? icon;
 
-  /// Brand logo shown left of the text; used instead of [icon].
+  /// Brand logo shown right of the text; used instead of [icon].
   final Widget? logo;
 
   @override
@@ -46,48 +46,28 @@ class NavyHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         gradient: AppTheme.navyGradient,
       ),
-      child: logo != null
-          ? Row(
-              children: [
-                logo!,
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      titleText,
-                      const SizedBox(height: 6),
-                      subtitleText,
-                    ],
-                  ),
-                ),
-              ],
-            )
-          : Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      titleText,
-                      const SizedBox(height: 8),
-                      subtitleText,
-                    ],
-                  ),
-                ),
-                if (icon != null) ...[
-                  const SizedBox(width: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.accentOrange.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: AppTheme.accentOrange, size: 32),
-                  ),
-                ],
-              ],
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [titleText, const SizedBox(height: 8), subtitleText],
             ),
+          ),
+          if (logo != null) ...[const SizedBox(width: 18), logo!],
+          if (logo == null && icon != null) ...[
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.accentOrange.withValues(alpha: 0.18),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppTheme.accentOrange, size: 32),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
