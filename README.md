@@ -173,22 +173,17 @@ flutter run --hot
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+This is proprietary software. External contributions are not accepted.
 
 ## Support
 
-For questions or support, please open an issue on GitHub or contact:
-- **Email**: d1.farshad@gmail.com
-- **Email**: support@atfagildar.ca
-- **Website**: [www.atfagildar.ca](https://www.atfagildar.ca)
+For questions or support, contact:
+- **Email**: support@atfa.app
+- **Website**: [atfa.app](https://atfa.app)
 
 ## License
 
-This project is licensed under a Proprietary License - see the [LICENSE](LICENSE) file for details.
+Copyright (c) 2025-2026 ATFA Gildar Diagnostics Inc. Proprietary, source available for viewing only. See the [LICENSE](LICENSE) file for details.
 
 ## Acknowledgments
 

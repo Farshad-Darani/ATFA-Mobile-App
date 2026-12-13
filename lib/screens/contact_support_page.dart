@@ -122,12 +122,18 @@ class ContactSupportPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.primarySlate,
+                        color:
+                            (Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.white
+                                    : AppTheme.primarySlate)
+                                .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.location_on_outlined,
-                        color: Colors.white,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : AppTheme.primarySlate,
                         size: 28,
                       ),
                     ),
