@@ -7,306 +7,425 @@ class HowItWorksPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('How It Works'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SingleChildScrollView(
+      appBar: AppBar(title: const Text('How it works')),
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Introduction
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 48,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white
-                          : AppTheme.primarySlate,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Getting Started with ATFA',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Follow these simple steps to start diagnosing your vehicle',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
+        children: [
+          const _Hero(),
+          const SizedBox(height: 20),
+
+          const _SectionTitle(
+            icon: Icons.play_circle_outline,
+            title: 'Get started',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 1,
+            title: 'Plug in your dongle',
+            image: 'assets/images/OBDII.png',
+            text:
+                'Find the OBD-II port in your car, usually under the dashboard on the driver\'s side near the steering column. Every car sold in North America since 1996 has one. Push the ATFA dongle in firmly. If it has a power switch, turn it on and the light comes on.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 2,
+            title: 'Turn the ignition on',
+            text:
+                'Switch the ignition on, or start the engine. The dongle talks to your car only while the car is powered.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 3,
+            title: 'Connect from the Connect tab',
+            text:
+                'Open the Connect tab and tap Scan. Your dongle appears as "ATFA". If it is the only one nearby, the app connects by itself. The first time, your phone asks for Bluetooth permission. Say yes.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 4,
+            title: 'AI diagnosis unlocks automatically',
+            text:
+                'On first connection the app reads your dongle\'s serial number and activates the AI diagnosis period that comes with it. You will see "AI diagnosis unlocked". This needs internet once. If it does not unlock, go to More, then Your plan, and tap Enter dongle serial.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 5,
+            title: 'Watch your car live',
+            text:
+                'The Live Data tab shows gauges and cards that update continuously. Tap any card to flip it and see the normal range. Readings your car does not provide are hidden, and a dash means the value has not arrived yet.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 6,
+            title: 'Check fault codes',
+            text:
+                'The Engine Codes card shows whether the check-engine light is on and lists stored, pending and permanent codes with plain-language names. Tap it to refresh or to clear codes. Fix the cause first: if the problem is still there, the light comes back.',
+          ),
+          const SizedBox(height: 12),
+          const _StepCard(
+            number: 7,
+            title: 'Ask the AI on the Diagnose tab',
+            text:
+                'With live data flowing, the AI summarises your car\'s condition, the risks, and what to do next. You can ask follow-up questions. It needs an internet connection.',
+          ),
+          const SizedBox(height: 24),
+
+          const _SectionTitle(icon: Icons.usb, title: 'Your dongle and AI'),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'What is included',
+            items: [
+              _InfoItem(
+                icon: Icons.verified_outlined,
+                label: 'Always free',
+                description:
+                    'Live data, fault codes with explanations, and the health score work without any subscription.',
               ),
-            ),
-            const SizedBox(height: 16),
-
-            // Step 1: Get Your ATFA Dongle
-            _buildStepCard(
-              context: context,
-              stepNumber: '1',
-              title: 'Get Your ATFA Dongle',
-              description:
-                  'Purchase the ATFA OBD-II diagnostic dongle from our website. This wireless adapter connects your vehicle to the app.',
-              imagePath: 'assets/images/OBDII.png',
-              imageHeight: 180,
-            ),
-            const SizedBox(height: 16),
-
-            // Step 2: Locate Your OBD-II Port
-            _buildStepCard(
-              context: context,
-              stepNumber: '2',
-              title: 'Locate Your OBD-II Port',
-              description:
-                  'Find the OBD-II port in your vehicle. It\'s typically located under the dashboard on the driver\'s side, near the steering column. All vehicles manufactured after 1996 have this port.',
-            ),
-            const SizedBox(height: 16),
-
-            // Step 3: Connect the Dongle
-            _buildStepCard(
-              context: context,
-              stepNumber: '3',
-              title: 'Connect the Dongle',
-              description:
-                  'Plug the ATFA dongle into your vehicle\'s OBD-II port with the ignition on or engine running. The dongle will power up automatically.',
-            ),
-            const SizedBox(height: 16),
-
-            // Step 4: Pair via Bluetooth
-            _buildStepCard(
-              context: context,
-              stepNumber: '4',
-              title: 'Pair via Bluetooth',
-              description:
-                  'Open the ATFA app and go to the Connect tab. Scan for devices and select your ATFA dongle (named "ATFA"). The app will establish a secure Bluetooth connection.',
-            ),
-            const SizedBox(height: 16),
-
-            // Step 5: Start Diagnostics
-            _buildStepCard(
-              context: context,
-              stepNumber: '5',
-              title: 'Start Diagnostics',
-              description:
-                  'Once connected, navigate to the Live Data tab. Press "Start Diagnostics" to begin monitoring your vehicle\'s real-time parameters and health status.',
-            ),
-            const SizedBox(height: 24),
-
-            // Understanding Your Data Section
-            _buildSectionHeader(
-              context: context,
-              icon: Icons.analytics_outlined,
-              title: 'Understanding Your Data',
-            ),
-            const SizedBox(height: 12),
-
-            // Parameters Explained
-            _buildInfoCard(
-              context: context,
-              title: 'Diagnostic Parameters',
-              items: [
-                _InfoItem(
-                  icon: Icons.speed,
-                  label: 'RPM (Revolutions Per Minute)',
-                  description:
-                      'Engine speed. Normal idle: 600-1000 RPM. Higher when accelerating.',
-                ),
-                _InfoItem(
-                  icon: Icons.directions_car,
-                  label: 'Speed',
-                  description: 'Current vehicle speed in km/h or mph.',
-                ),
-                _InfoItem(
-                  icon: Icons.thermostat,
-                  label: 'Coolant Temperature',
-                  description:
-                      'Engine temperature. Normal: 85-105°C. High temps may indicate overheating.',
-                ),
-                _InfoItem(
-                  icon: Icons.tune,
-                  label: 'Throttle Position',
-                  description:
-                      'How far the gas pedal is pressed. 0% = idle, 100% = full throttle.',
-                ),
-                _InfoItem(
-                  icon: Icons.battery_charging_full,
-                  label: 'Battery Voltage',
-                  description:
-                      'Electrical system health. Normal: 12-14V (engine off), 13.5-14.5V (running).',
-                ),
-                _InfoItem(
-                  icon: Icons.fitness_center,
-                  label: 'Engine Load',
-                  description:
-                      'How hard the engine is working. Higher when accelerating or climbing.',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Error Codes Explained
-            _buildInfoCard(
-              context: context,
-              title: 'Error Codes (DTCs)',
-              items: [
-                _InfoItem(
-                  icon: Icons.error_outline,
-                  label: 'What are DTCs?',
-                  description:
-                      'Diagnostic Trouble Codes are generated when your vehicle detects a problem. They help identify specific issues.',
-                ),
-                _InfoItem(
-                  icon: Icons.code,
-                  label: 'Code Format',
-                  description:
-                      'P = Powertrain, C = Chassis, B = Body, U = Network. Followed by 4 digits (e.g., P0300 = Engine Misfire).',
-                ),
-                _InfoItem(
-                  icon: Icons.psychology_outlined,
-                  label: 'AI-Powered Solutions',
-                  description:
-                      'Our upcoming AI engine will automatically detect problems from error codes and provide intelligent recommendations, step-by-step solutions, and preventive maintenance advice tailored to your specific vehicle issue.',
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Vehicle Health Score
-            _buildInfoCard(
-              context: context,
-              title: 'Vehicle Health Score',
-              items: [
-                _InfoItem(
-                  icon: Icons.check_circle,
-                  label: '80-100%: Excellent',
-                  description:
-                      'Your vehicle is in great condition. All parameters are normal.',
-                  color: const Color(0xFF2196F3),
-                ),
-                _InfoItem(
-                  icon: Icons.warning,
-                  label: '60-79%: Warning',
-                  description:
-                      'Some parameters need attention. Check warnings for details.',
-                  color: Colors.orange,
-                ),
-                _InfoItem(
-                  icon: Icons.error,
-                  label: 'Below 60%: Critical',
-                  description:
-                      'Immediate attention required. Critical issues detected.',
-                  color: Colors.red,
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Troubleshooting Section
-            _buildSectionHeader(
-              context: context,
-              icon: Icons.build_outlined,
-              title: 'Troubleshooting',
-            ),
-            const SizedBox(height: 12),
-
-            _buildTroubleshootCard(
-              context: context,
-              problem: 'Can\'t find the dongle',
-              solutions: [
-                'Make sure the dongle is plugged in and vehicle ignition is on',
-                'Check that Bluetooth is enabled on your phone',
-                'Try turning Bluetooth off and on again',
-                'Ensure no other device is connected to the dongle',
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            _buildTroubleshootCard(
-              context: context,
-              problem: 'Connection keeps dropping',
-              solutions: [
-                'Ensure the dongle is fully inserted into the OBD-II port',
-                'Keep your phone within 10 meters of the vehicle',
-                'Close other apps that might use Bluetooth',
-                'Try disconnecting and reconnecting',
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            _buildTroubleshootCard(
-              context: context,
-              problem: 'No data showing',
-              solutions: [
-                'Verify the vehicle engine is running',
-                'Check that the dongle LED is blinking (indicates activity)',
-                'Try pressing "Start Diagnostics" again',
-                'Disconnect and reconnect to reset the connection',
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Need More Help Card
-            Card(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : AppTheme.primarySlate.withValues(alpha: 0.1),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.contact_support,
-                      size: 40,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white
-                          : AppTheme.primarySlate,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Need More Help?',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Contact our support team at support@atfa.app\nOr visit atfa.app for more resources',
-                      style: Theme.of(context).textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
+              _InfoItem(
+                icon: Icons.auto_awesome,
+                label: 'AI diagnosis, included with your dongle',
+                description:
+                    'It starts when you first connect and lasts for a set period. See More, then Your plan, for the date it ends. A subscription option for after that is coming.',
+                accent: true,
               ),
-            ),
-          ],
-        ),
+              _InfoItem(
+                icon: Icons.fact_check_outlined,
+                label: 'Quick check',
+                description:
+                    'When AI is not active, the Live Data tab still shows a one-line note about your car\'s condition.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'Your serial number',
+            items: [
+              _InfoItem(
+                icon: Icons.qr_code_2,
+                label: 'Printed on your dongle',
+                description:
+                    'Every dongle has its own 12-character serial. It is how the app knows your dongle is genuine and when its AI period started.',
+              ),
+              _InfoItem(
+                icon: Icons.phone_iphone,
+                label: 'New phone or reinstalled app',
+                description:
+                    'Connect the same dongle again, or enter its serial under More, then Your plan. Your remaining time carries over.',
+              ),
+              _InfoItem(
+                icon: Icons.power_settings_new,
+                label: 'Switch it off when parked',
+                description:
+                    'If your dongle has a power switch, turn it off when you will not drive for a few days so it does not drain the car battery.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          const _SectionTitle(
+            icon: Icons.analytics_outlined,
+            title: 'Understanding your data',
+          ),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'Main readings',
+            items: [
+              _InfoItem(
+                icon: Icons.speed,
+                label: 'RPM',
+                description:
+                    'Engine speed. Idle is usually 600 to 1000. It rises as you accelerate.',
+              ),
+              _InfoItem(
+                icon: Icons.directions_car,
+                label: 'Speed',
+                description:
+                    'How fast the car is moving, in km/h or mph. You can change this in Settings.',
+              ),
+              _InfoItem(
+                icon: Icons.thermostat,
+                label: 'Coolant temperature',
+                description:
+                    'Engine temperature. Normal once warm is roughly 80 to 95 \u00b0C. Much higher can mean overheating.',
+              ),
+              _InfoItem(
+                icon: Icons.tune,
+                label: 'Throttle position',
+                description:
+                    'How far the accelerator is pressed. 0% is idle, 100% is full throttle.',
+              ),
+              _InfoItem(
+                icon: Icons.battery_charging_full,
+                label: 'Battery voltage',
+                description:
+                    'About 12.4 to 12.8 V with the engine off and 13.5 to 14.5 V while running. Lower can mean a weak battery or charging problem.',
+              ),
+              _InfoItem(
+                icon: Icons.fitness_center,
+                label: 'Engine load',
+                description:
+                    'How hard the engine is working. It is higher when accelerating or climbing.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'More readings, if your car reports them',
+            items: [
+              _InfoItem(
+                icon: Icons.local_gas_station,
+                label: 'Fuel level',
+                description: 'How full the tank is.',
+              ),
+              _InfoItem(
+                icon: Icons.tune,
+                label: 'Fuel trims (short and long)',
+                description:
+                    'How much the engine adds or removes fuel to stay balanced. Close to 0% is healthy. Beyond about 10% in either direction is worth checking.',
+              ),
+              _InfoItem(
+                icon: Icons.waves,
+                label: 'Air flow and manifold pressure',
+                description:
+                    'How much air the engine is taking in, and the pressure in the intake.',
+              ),
+              _InfoItem(
+                icon: Icons.timer_outlined,
+                label: 'Ignition timing',
+                description:
+                    'When the spark fires, in degrees. It changes constantly with load and speed.',
+              ),
+              _InfoItem(
+                icon: Icons.oil_barrel,
+                label: 'Oil and outside temperature',
+                description:
+                    'Engine oil temperature and the air temperature around the car.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'Fault codes',
+            items: [
+              _InfoItem(
+                icon: Icons.error_outline,
+                label: 'What they are',
+                description:
+                    'When the car detects a problem it stores a code and may turn on the check-engine light. Codes point to the area of the problem, not always the exact part.',
+              ),
+              _InfoItem(
+                icon: Icons.code,
+                label: 'How to read one',
+                description:
+                    'A letter then four digits. P is engine and transmission, B is body, C is chassis, U is network. For example, P0300 means random misfire.',
+              ),
+              _InfoItem(
+                icon: Icons.info_outline,
+                label: 'What the dongle covers',
+                description:
+                    'ATFA reads engine and transmission codes. Systems such as airbags and ABS are not covered.',
+              ),
+              _InfoItem(
+                icon: Icons.history,
+                label: 'Stored, pending, permanent',
+                description:
+                    'Stored codes have been confirmed. Pending codes were seen once and are being watched. Permanent codes clear only after the car confirms the fix.',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const _InfoCard(
+            title: 'Vehicle health score',
+            items: [
+              _InfoItem(
+                icon: Icons.check_circle,
+                label: '80 to 100%: Excellent',
+                description: 'Everything reads normal.',
+                color: AppTheme.successGreen,
+              ),
+              _InfoItem(
+                icon: Icons.warning_amber_rounded,
+                label: '60 to 79%: Needs attention',
+                description:
+                    'Some readings are outside their normal range. Open the card for details.',
+                color: AppTheme.warningAmber,
+              ),
+              _InfoItem(
+                icon: Icons.error,
+                label: 'Below 60%: Critical',
+                description: 'One or more readings need prompt attention.',
+                color: AppTheme.errorRed,
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          const _SectionTitle(
+            icon: Icons.build_outlined,
+            title: 'Troubleshooting',
+          ),
+          const SizedBox(height: 12),
+          const _Faq(
+            problem: 'My phone cannot find the dongle',
+            solutions: [
+              'Check the dongle is pushed in fully and its power switch (if any) is on.',
+              'Turn the ignition on.',
+              'Make sure Bluetooth is on and the app is allowed to use it: Settings, then ATFA, then Bluetooth.',
+              'The dongle connects to one phone at a time. Close the app on any other phone that was connected.',
+              'Turn Bluetooth off and on, then scan again.',
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _Faq(
+            problem: 'The connection keeps dropping',
+            solutions: [
+              'Push the dongle in again so it sits firmly in the port.',
+              'Keep your phone within a few metres of the dongle.',
+              'Disconnect and connect again from the Connect tab.',
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _Faq(
+            problem: 'I am connected but see no data',
+            solutions: [
+              'Turn the ignition on, or start the engine. Some cars send data only while running.',
+              'Disconnect and connect again.',
+              'A dash means that value has not arrived yet. Cards for readings your car does not support are hidden.',
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _Faq(
+            problem: 'AI diagnosis is locked',
+            solutions: [
+              'Connect your ATFA dongle with internet on. It unlocks automatically.',
+              'If it does not, open More, then Your plan, and tap Enter dongle serial. The serial is printed on the dongle.',
+              'If your included AI period has ended, live data and fault codes keep working. Subscription options are coming.',
+              'Adapters that are not ATFA dongles cannot unlock AI.',
+            ],
+          ),
+          const SizedBox(height: 8),
+          const _Faq(
+            problem: 'The check-engine light came back after clearing',
+            solutions: [
+              'Clearing codes does not repair anything. If the fault is still present, the car sets the code again.',
+              'Use the code name and the AI explanation to find the cause, or take the car to a mechanic.',
+              'Clearing also resets the car\'s readiness checks, which can make an emissions test fail until you have driven for a while.',
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          const _HelpCard(),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildStepCard({
-    required BuildContext context,
-    required String stepNumber,
-    required String title,
-    required String description,
-    String? imagePath,
-    double? imageHeight,
-    IconData? icon,
-  }) {
+Color _neutral(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? Colors.white
+    : AppTheme.primarySlate;
+
+class _Hero extends StatelessWidget {
+  const _Hero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F172A), Color(0xFF334155)],
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'From box to first reading',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Plug in, connect, and your car starts talking. No account needed.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.accentOrange.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.bolt,
+              color: AppTheme.accentOrange,
+              size: 32,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: AppTheme.accentOrange, size: 22),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepCard extends StatelessWidget {
+  const _StepCard({
+    required this.number,
+    required this.title,
+    required this.text,
+    this.image,
+  });
+
+  final int number;
+  final String title;
+  final String text;
+  final String? image;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -316,19 +435,21 @@ class HowItWorksPage extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2196F3),
-                    borderRadius: BorderRadius.circular(20),
+                    color: isDark
+                        ? AppTheme.accentOrange
+                        : AppTheme.primarySlate,
+                    shape: BoxShape.circle,
                   ),
-                  child: Center(
-                    child: Text(
-                      stepNumber,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '$number',
+                    style: TextStyle(
+                      color: isDark ? AppTheme.primarySlate : Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
                 ),
@@ -343,86 +464,50 @@ class HowItWorksPage extends StatelessWidget {
                 ),
               ],
             ),
+            if (image != null) ...[
+              const SizedBox(height: 14),
+              Center(child: Image.asset(image!, height: 150)),
+            ],
             const SizedBox(height: 12),
             Text(
-              description,
+              text,
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(height: 1.5),
             ),
-            if (imagePath != null) ...[
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.grey[900]
-                      : Colors.white,
-                  padding: const EdgeInsets.all(8),
-                  child: Image.asset(
-                    imagePath,
-                    height: imageHeight ?? 150,
-                    width: double.infinity,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ],
-            if (icon != null) ...[
-              const SizedBox(height: 16),
-              Center(
-                child: Icon(
-                  icon,
-                  size: 64,
-                  color: AppTheme.primarySlate.withValues(alpha: 0.3),
-                ),
-              ),
-            ],
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildSectionHeader({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-  }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white.withValues(alpha: 0.1)
-                : AppTheme.primarySlate.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            icon,
-            color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white
-                : AppTheme.primarySlate,
-            size: 24,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
+class _InfoItem {
+  const _InfoItem({
+    required this.icon,
+    required this.label,
+    required this.description,
+    this.color,
+    this.accent = false,
+  });
 
-  Widget _buildInfoCard({
-    required BuildContext context,
-    required String title,
-    required List<_InfoItem> items,
-  }) {
+  final IconData icon;
+  final String label;
+  final String description;
+  final Color? color;
+
+  /// Highlights the item in the brand orange.
+  final bool accent;
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, required this.items});
+
+  final String title;
+  final List<_InfoItem> items;
+
+  @override
+  Widget build(BuildContext context) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -435,114 +520,102 @@ class HowItWorksPage extends StatelessWidget {
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 16),
-            ...items.map((item) => _buildInfoItem(context, item)),
+            const SizedBox(height: 14),
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(height: 14),
+              _row(context, items[i]),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoItem(BuildContext context, _InfoItem item) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            item.icon,
-            color:
-                item.color ??
-                (Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white
-                    : AppTheme.primarySlate),
-            size: 20,
+  Widget _row(BuildContext context, _InfoItem item) {
+    final color =
+        item.color ?? (item.accent ? AppTheme.accentOrange : _neutral(context));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          child: Icon(item.icon, color: color, size: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.label,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                item.description,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: Colors.grey[600],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  item.description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
 
-  Widget _buildTroubleshootCard({
-    required BuildContext context,
-    required String problem,
-    required List<String> solutions,
-  }) {
+class _Faq extends StatelessWidget {
+  const _Faq({required this.problem, required this.solutions});
+
+  final String problem;
+  final List<String> solutions;
+
+  @override
+  Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          iconColor: AppTheme.accentOrange,
+          title: Text(
+            problem,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.help_outline,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white
-                      : AppTheme.primarySlate,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    problem,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...solutions.asMap().entries.map((entry) {
-              return Padding(
+            for (final s in solutions)
+              Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${entry.key + 1}. ',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w600,
+                    const Padding(
+                      padding: EdgeInsets.only(top: 7, right: 10),
+                      child: Icon(
+                        Icons.circle,
+                        size: 6,
+                        color: AppTheme.accentOrange,
                       ),
                     ),
                     Expanded(
                       child: Text(
-                        entry.value,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[600],
-                          height: 1.4,
-                        ),
+                        s,
+                        style: const TextStyle(fontSize: 14, height: 1.45),
                       ),
                     ),
                   ],
                 ),
-              );
-            }),
+              ),
           ],
         ),
       ),
@@ -550,16 +623,36 @@ class HowItWorksPage extends StatelessWidget {
   }
 }
 
-class _InfoItem {
-  final IconData icon;
-  final String label;
-  final String description;
-  final Color? color;
+class _HelpCard extends StatelessWidget {
+  const _HelpCard();
 
-  _InfoItem({
-    required this.icon,
-    required this.label,
-    required this.description,
-    this.color,
-  });
+  @override
+  Widget build(BuildContext context) {
+    final neutral = _neutral(context);
+    return Card(
+      color: neutral.withValues(alpha: 0.06),
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Icon(Icons.support_agent, size: 36, color: neutral),
+            const SizedBox(height: 10),
+            Text(
+              'Still stuck?',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Write to support@atfa.app and include your Support ID from More, then Your plan.',
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

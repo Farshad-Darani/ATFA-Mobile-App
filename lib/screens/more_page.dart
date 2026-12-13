@@ -40,7 +40,7 @@ class MorePage extends StatelessWidget {
                 ),
                 const Divider(height: 1, indent: 72),
                 MenuRow(
-                  icon: Icons.help_outline,
+                  icon: Icons.menu_book_outlined,
                   title: 'How it works',
                   subtitle: 'Setup guide and what the readings mean',
                   onTap: () => _open(context, const HowItWorksPage()),
