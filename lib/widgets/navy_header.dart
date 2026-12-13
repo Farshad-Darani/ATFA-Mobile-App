@@ -60,10 +60,10 @@ class NavyHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.accentOrange.withValues(alpha: 0.18),
+                color: AppTheme.pageBackground.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppTheme.accentOrange, size: 32),
+              child: Icon(icon, color: AppTheme.pageBackground, size: 32),
             ),
           ],
         ],
