@@ -47,7 +47,7 @@ class MorePage extends StatelessWidget {
                 ),
                 const Divider(height: 1, indent: 72),
                 MenuRow(
-                  icon: Icons.support_agent_outlined,
+                  icon: Icons.contact_support_outlined,
                   title: 'Contact & support',
                   subtitle: 'Get help or report a problem',
                   onTap: () => _open(context, const ContactSupportPage()),
