@@ -17,14 +17,13 @@ class NavyHeader extends StatelessWidget {
   /// Icon in an orange circle, shown beside the text.
   final IconData? icon;
 
-  /// Centered brand logo above the text; used instead of [icon].
+  /// Brand logo shown left of the text; used instead of [icon].
   final Widget? logo;
 
   @override
   Widget build(BuildContext context) {
     final titleText = Text(
       title,
-      textAlign: logo != null ? TextAlign.center : TextAlign.start,
       style: const TextStyle(
         color: Colors.white,
         fontSize: 20,
@@ -33,7 +32,6 @@ class NavyHeader extends StatelessWidget {
     );
     final subtitleText = Text(
       subtitle,
-      textAlign: logo != null ? TextAlign.center : TextAlign.start,
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.8),
         fontSize: 14,
@@ -49,13 +47,20 @@ class NavyHeader extends StatelessWidget {
         gradient: AppTheme.navyGradient,
       ),
       child: logo != null
-          ? Column(
+          ? Row(
               children: [
                 logo!,
-                const SizedBox(height: 14),
-                titleText,
-                const SizedBox(height: 6),
-                subtitleText,
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleText,
+                      const SizedBox(height: 6),
+                      subtitleText,
+                    ],
+                  ),
+                ),
               ],
             )
           : Row(

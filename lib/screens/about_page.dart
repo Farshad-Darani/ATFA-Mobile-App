@@ -28,11 +28,11 @@ class AboutPage extends StatelessWidget {
         children: [
           NavyHeader(
             title: 'ATFA',
-            subtitle: 'Vancouver, Canada \u00b7 Version $appVersion',
+            subtitle: 'Vancouver, Canada\nVersion $appVersion',
             logo: Image.asset(
               'assets/images/atfa-icon-light.png',
-              height: 96,
-              cacheHeight: 288,
+              height: 72,
+              cacheHeight: 216,
             ),
           ),
           const SizedBox(height: 16),
