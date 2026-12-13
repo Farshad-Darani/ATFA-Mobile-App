@@ -8,6 +8,7 @@ import 'config/app_theme.dart';
 import 'screens/main_navigation.dart';
 import 'services/supabase_service.dart';
 import 'services/entitlement_service.dart';
+import 'services/unit_settings.dart';
 
 const Duration _minSplashDuration = Duration(milliseconds: 1500);
 
@@ -18,6 +19,7 @@ void main() async {
 
   // Initialize Supabase.
   await SupabaseService.initialize();
+  await UnitSettings().load();
 
   // Set preferred orientations to portrait only
   SystemChrome.setPreferredOrientations([

@@ -49,6 +49,13 @@ void main() {
       );
     });
 
+    test('shows Fahrenheit when asked', () {
+      expect(
+        analyzer.healthNote({'coolantTemp': 100}, useFahrenheit: true),
+        'Coolant temperature is high (212 °F). Keep an eye on it.',
+      );
+    });
+
     test('handles no data', () {
       expect(analyzer.healthNote({}), 'No readings yet.');
     });

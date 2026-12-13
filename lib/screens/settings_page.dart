@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../main.dart';
+import '../services/unit_settings.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -10,31 +10,9 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _useCelsius = true;
-  bool _useKmh = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPreferences();
-  }
-
-  Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _useCelsius = prefs.getBool('useCelsius') ?? true;
-      _useKmh = prefs.getBool('useKmh') ?? true;
-    });
-  }
-
-  Future<void> _saveBool(String key, bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(key, value);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final units = UnitSettings();
     final themeMode = ATFAApp.of(context)?.themeMode ?? ThemeMode.system;
 
     return Scaffold(
@@ -48,34 +26,36 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingRow(
                 icon: Icons.thermostat,
                 title: 'Temperature',
-                control: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('\u00b0C')),
-                    ButtonSegment(value: false, label: Text('\u00b0F')),
-                  ],
-                  selected: {_useCelsius},
-                  onSelectionChanged: (selection) {
-                    setState(() => _useCelsius = selection.first);
-                    _saveBool('useCelsius', selection.first);
-                  },
+                control: ValueListenableBuilder<bool>(
+                  valueListenable: units.useCelsius,
+                  builder: (context, useCelsius, _) => SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('\u00b0C')),
+                      ButtonSegment(value: false, label: Text('\u00b0F')),
+                    ],
+                    selected: {useCelsius},
+                    onSelectionChanged: (selection) =>
+                        units.setCelsius(selection.first),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               _SettingRow(
                 icon: Icons.speed,
                 title: 'Speed',
-                control: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('km/h')),
-                    ButtonSegment(value: false, label: Text('mph')),
-                  ],
-                  selected: {_useKmh},
-                  onSelectionChanged: (selection) {
-                    setState(() => _useKmh = selection.first);
-                    _saveBool('useKmh', selection.first);
-                  },
+                control: ValueListenableBuilder<bool>(
+                  valueListenable: units.useKmh,
+                  builder: (context, useKmh, _) => SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('km/h')),
+                      ButtonSegment(value: false, label: Text('mph')),
+                    ],
+                    selected: {useKmh},
+                    onSelectionChanged: (selection) =>
+                        units.setKmh(selection.first),
+                  ),
                 ),
               ),
             ],

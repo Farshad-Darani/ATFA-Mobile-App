@@ -11,6 +11,7 @@ class VehicleHealthSummary extends StatelessWidget {
   final bool isSavedSnapshot;
 
   final bool aiLocked;
+  final bool useFahrenheit;
 
   const VehicleHealthSummary({
     super.key,
@@ -21,6 +22,7 @@ class VehicleHealthSummary extends StatelessWidget {
     this.isPaused = false,
     this.isSavedSnapshot = false,
     this.aiLocked = false,
+    this.useFahrenheit = false,
   });
 
   @override
@@ -168,7 +170,7 @@ class VehicleHealthSummary extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                analyzer.healthNote(data),
+                analyzer.healthNote(data, useFahrenheit: useFahrenheit),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,

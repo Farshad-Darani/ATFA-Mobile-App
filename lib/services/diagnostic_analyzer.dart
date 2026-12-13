@@ -233,7 +233,7 @@ class DiagnosticAnalyzer {
   }
 
   /// One plain sentence about the car's current state, from the readings alone.
-  String healthNote(Map<String, dynamic> data) {
+  String healthNote(Map<String, dynamic> data, {bool useFahrenheit = false}) {
     const names = {
       'coolantTemp': 'Coolant temperature',
       'batteryVoltage': 'Battery voltage',
@@ -262,10 +262,15 @@ class DiagnosticAnalyzer {
       }
 
       final label = (levelLabel(entry.key, value, level) ?? '').toLowerCase();
-      final unit = _parameterRanges[entry.key]?.unit ?? '';
+      var unit = _parameterRanges[entry.key]?.unit ?? '';
+      var shownValue = value;
+      if (useFahrenheit && unit == '°C') {
+        shownValue = value * 9 / 5 + 32;
+        unit = '°F';
+      }
       final number = entry.key == 'batteryVoltage'
-          ? value.toStringAsFixed(1)
-          : value.round().toString();
+          ? shownValue.toStringAsFixed(1)
+          : shownValue.round().toString();
       final shown = unit == '%' || unit == 'V'
           ? '$number$unit'
           : '$number $unit';

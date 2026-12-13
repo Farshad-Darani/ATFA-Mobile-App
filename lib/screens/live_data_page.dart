@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/bluetooth_service.dart' as bt_service;
 import '../services/ai_service.dart';
 import '../services/diagnostic_analyzer.dart' as diag;
 import '../services/dtc_descriptions.dart';
 import '../services/entitlement_service.dart';
+import '../services/unit_settings.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/engine_codes_card.dart';
 import '../widgets/engine_codes_sheet.dart';
@@ -50,8 +50,9 @@ class _LiveDataPageState extends State<LiveDataPage>
 
   bool get _aiActive => _entitlements.current.value?.isActiveNow ?? false;
   late AnimationController _rotationController;
-  bool _useCelsius = true; // Temperature unit preference
-  bool _useKmh = true; // Speed unit preference
+  final _units = UnitSettings();
+  bool get _useCelsius => _units.useCelsius.value;
+  bool get _useKmh => _units.useKmh.value;
 
   @override
   bool get wantKeepAlive => true;
@@ -59,7 +60,8 @@ class _LiveDataPageState extends State<LiveDataPage>
   @override
   void initState() {
     super.initState();
-    _loadPreferences();
+    _units.useCelsius.addListener(_onUnitsChanged);
+    _units.useKmh.addListener(_onUnitsChanged);
     _bluetoothService.connectionState.addListener(_onConnectionChanged);
     _entitlements.current.addListener(_onEntitlementChanged);
     // Cover an adapter that connected before this page was built.
@@ -72,19 +74,8 @@ class _LiveDataPageState extends State<LiveDataPage>
     )..repeat();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Reload preferences when navigating back to this tab
-    _loadPreferences();
-  }
-
-  Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _useCelsius = prefs.getBool('useCelsius') ?? true;
-      _useKmh = prefs.getBool('useKmh') ?? true;
-    });
+  void _onUnitsChanged() {
+    if (mounted) setState(() {});
   }
 
   double _convertSpeed(double kmh) {
@@ -452,6 +443,7 @@ class _LiveDataPageState extends State<LiveDataPage>
             aiInsight: _aiInsight,
             aiInsightLoading: _aiInsightLoading,
             aiLocked: !_aiActive,
+            useFahrenheit: !_useCelsius,
             onAskAI: widget.onNavigateToAI,
             isPaused: _isPaused,
             isSavedSnapshot: hasSavedSnapshot,
@@ -588,6 +580,8 @@ class _LiveDataPageState extends State<LiveDataPage>
   void dispose() {
     _bluetoothService.connectionState.removeListener(_onConnectionChanged);
     _entitlements.current.removeListener(_onEntitlementChanged);
+    _units.useCelsius.removeListener(_onUnitsChanged);
+    _units.useKmh.removeListener(_onUnitsChanged);
     _rotationController.dispose();
     super.dispose();
   }
