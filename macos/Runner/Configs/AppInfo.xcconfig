@@ -8,7 +8,7 @@
 PRODUCT_NAME = atfa
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = ca.atfagildar.mobile
+PRODUCT_BUNDLE_IDENTIFIER = app.atfa.mobile
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025-2026 ATFA Gildar Diagnostics Inc. All rights reserved.

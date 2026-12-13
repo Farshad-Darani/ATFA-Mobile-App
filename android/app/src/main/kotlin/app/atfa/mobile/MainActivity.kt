@@ -1,4 +1,4 @@
-package ca.atfagildar.mobile
+package app.atfa.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

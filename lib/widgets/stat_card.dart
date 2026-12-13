@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'navy_card.dart';
 import 'package:flutter/services.dart';
 import '../config/app_theme.dart';
 import '../services/diagnostic_analyzer.dart' as diag;
@@ -171,18 +172,8 @@ class _StatCardState extends State<StatCard>
               transform: Matrix4.identity()
                 ..setEntry(3, 2, 0.0012)
                 ..rotateY(angle),
-              child: Card(
-                elevation: 4,
-                color: AppTheme.primarySlate,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: !widget.muted && abnormal
-                        ? levelColor
-                        : Colors.white.withValues(alpha: 0.08),
-                    width: !widget.muted && abnormal ? 2 : 1,
-                  ),
-                ),
+              child: NavyCard(
+                highlight: !widget.muted && abnormal ? levelColor : null,
                 child: showBack
                     ? Transform(
                         alignment: Alignment.center,
@@ -200,13 +191,7 @@ class _StatCardState extends State<StatCard>
 
   Widget _buildUnavailable(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      elevation: 4,
-      color: AppTheme.primarySlate,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-      ),
+    return NavyCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

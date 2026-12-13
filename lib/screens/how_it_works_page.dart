@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/app_theme.dart';
+import '../widgets/navy_header.dart';
 
 class HowItWorksPage extends StatelessWidget {
   const HowItWorksPage({super.key});
@@ -11,12 +12,17 @@ class HowItWorksPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const _Hero(),
+          const NavyHeader(
+            title: 'From box to first reading',
+            subtitle:
+                'Plug in, connect, and your car starts talking. No account needed.',
+            icon: Icons.bolt,
+          ),
           const SizedBox(height: 20),
 
           const _SectionTitle(
-            icon: Icons.play_circle_outline,
-            title: 'Get started',
+            icon: Icons.format_list_numbered,
+            title: 'Set up in 7 steps',
           ),
           const SizedBox(height: 12),
           const _StepCard(
@@ -325,66 +331,6 @@ Color _neutral(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? Colors.white
     : AppTheme.primarySlate;
-
-class _Hero extends StatelessWidget {
-  const _Hero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0F172A), Color(0xFF334155)],
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'From box to first reading',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Plug in, connect, and your car starts talking. No account needed.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontSize: 14,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.accentOrange.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.bolt,
-              color: AppTheme.accentOrange,
-              size: 32,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.icon, required this.title});

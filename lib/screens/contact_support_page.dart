@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/navy_header.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/supabase_service.dart';
 import '../config/app_theme.dart';
@@ -39,38 +40,11 @@ class ContactSupportPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Introduction Card
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.contact_support,
-                      size: 48,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.white
-                          : AppTheme.primarySlate,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'We\'re Here to Help',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Have questions or need assistance? Reach out to us through any of the channels below.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
+            const NavyHeader(
+              title: 'We\'re here to help',
+              subtitle:
+                  'Questions or problems? Reach us through any of the channels below.',
+              icon: Icons.contact_support,
             ),
             const SizedBox(height: 16),
 

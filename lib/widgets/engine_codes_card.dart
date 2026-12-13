@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'navy_card.dart';
 import '../config/app_theme.dart';
 import '../services/bluetooth_service.dart' as bt;
 import '../services/dtc_parser.dart';
@@ -52,19 +53,8 @@ class EngineCodesCard extends StatelessWidget {
         ? _secondary
         : ((milOn || stored > 0) ? accent : Colors.white);
 
-    return Card(
-      elevation: 4,
-      color: AppTheme.primarySlate,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: !muted && attention
-              ? accent
-              : Colors.white.withValues(alpha: 0.08),
-          width: !muted && attention ? 2 : 1,
-        ),
-      ),
+    return NavyCard(
+      highlight: !muted && attention ? accent : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(

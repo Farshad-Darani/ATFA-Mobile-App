@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/app_info.dart';
 import '../config/app_theme.dart';
 import '../widgets/menu_row.dart';
+import '../widgets/navy_header.dart';
 import 'legal_page.dart';
 
 class AboutPage extends StatelessWidget {
@@ -25,53 +26,13 @@ class AboutPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  // The transparent logo is navy, so dark mode uses the icon tile instead.
-                  if (isDark)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(26),
-                      child: Image.asset(
-                        'assets/images/atfa-app-icon.png',
-                        width: 110,
-                        height: 110,
-                        cacheWidth: 330,
-                      ),
-                    )
-                  else
-                    Image.asset(
-                      'assets/images/atfa-icon.png',
-                      width: 130,
-                      height: 130,
-                      cacheWidth: 390,
-                    ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'ATFA',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Vancouver, Canada',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: grey),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Version $appVersion',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: grey),
-                  ),
-                ],
-              ),
+          NavyHeader(
+            title: 'ATFA',
+            subtitle: 'Vancouver, Canada \u00b7 Version $appVersion',
+            logo: Image.asset(
+              'assets/images/atfa-icon-light.png',
+              height: 96,
+              cacheHeight: 288,
             ),
           ),
           const SizedBox(height: 16),

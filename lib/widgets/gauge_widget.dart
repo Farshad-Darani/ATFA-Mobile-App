@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'navy_card.dart';
 import 'dart:math' as math;
 import '../config/app_theme.dart';
 import '../services/diagnostic_analyzer.dart' as diag;
@@ -56,18 +57,8 @@ class GaugeWidget extends StatelessWidget {
         ? AppTheme.secondarySlate
         : (abnormal ? levelColor : Colors.white);
 
-    return Card(
-      elevation: 4,
-      color: AppTheme.primarySlate,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: !muted && abnormal
-              ? levelColor
-              : Colors.white.withValues(alpha: 0.08),
-          width: !muted && abnormal ? 2 : 1,
-        ),
-      ),
+    return NavyCard(
+      highlight: !muted && abnormal ? levelColor : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
