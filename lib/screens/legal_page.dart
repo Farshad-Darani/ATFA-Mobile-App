@@ -142,7 +142,7 @@ class TermsOfServicePage extends StatelessWidget {
             _buildSection(
               context: context,
               title: 'Effective Date',
-              content: 'December 12, 2026',
+              content: 'December 13, 2026',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -184,7 +184,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'AI Diagnosis and Subscriptions',
               content:
-                  'AI diagnosis is included for a limited period with each ATFA dongle, starting when the dongle is first activated in the App. After that period, AI diagnosis will require a paid subscription offered through the Apple App Store or Google Play. Subscriptions are billed, renewed, cancelled and refunded under the store\'s rules, and you can manage or cancel them in your store account settings.\n\nLive data, fault codes and the vehicle health score remain available without a subscription.',
+                  'AI diagnosis is included free with each new ATFA dongle for 3 months. The 3 months start when the dongle is first activated in the App and run only once per dongle: reinstalling the App, using another phone, or passing the dongle to someone else does not restart them.\n\nAfter the included period, AI diagnosis requires an ATFA subscription, offered monthly or annually through the Apple App Store or Google Play. The price, billing period and applicable taxes are shown in the App, in your local currency, before you confirm a purchase. Prices can differ by country and may change; a change applies to your subscription only as the store\'s rules allow, and the store will notify you where required.\n\nSubscriptions renew automatically until you cancel. To avoid being charged for the next period, cancel at least 24 hours before the current period ends in your App Store or Google Play account settings. Payment, renewal, cancellation and refunds are handled by Apple or Google under their rules, and ATFA does not receive your payment details.\n\nLive data, fault codes and the vehicle health score remain available without a subscription. ATFA may change AI diagnosis features, and AI-generated analysis can contain errors (see Diagnostic Information).',
             ),
             const SizedBox(height: 16),
             _buildSection(

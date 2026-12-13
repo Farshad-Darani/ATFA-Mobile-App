@@ -127,7 +127,7 @@ class AboutPage extends StatelessWidget {
                 const Divider(height: 1, indent: 72),
                 MenuRow(
                   icon: Icons.code,
-                  title: 'Open source licenses',
+                  title: 'Third-party licenses',
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
