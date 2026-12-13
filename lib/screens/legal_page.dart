@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/app_info.dart';
 
 // Privacy Policy Page
 class PrivacyPolicyPage extends StatelessWidget {
@@ -23,7 +24,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               context: context,
               title: 'Introduction',
               content:
-                  'ATFA, operated by ATFA Gildar Diagnostics Inc. ("ATFA," "we," "us," or "our"), respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our ATFA mobile application (the "App").',
+                  'ATFA, operated by $legalEntityName ("ATFA," "we," "us," or "our"), respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our ATFA mobile application (the "App").',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -148,7 +149,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Acceptance of Terms',
               content:
-                  'By downloading, installing, or using the ATFA mobile application (the "App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.\n\nATFA, operated by ATFA Gildar Diagnostics Inc. ("ATFA," "we," "us," or "our"), reserves the right to modify these Terms at any time. Continued use of the App after changes constitutes acceptance of the modified Terms.',
+                  'By downloading, installing, or using the ATFA mobile application (the "App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.\n\nATFA, operated by $legalEntityName ("ATFA," "we," "us," or "our"), reserves the right to modify these Terms at any time. Continued use of the App after changes constitutes acceptance of the modified Terms.',
             ),
             const SizedBox(height: 16),
             _buildSection(
