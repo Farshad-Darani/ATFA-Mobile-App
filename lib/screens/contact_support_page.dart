@@ -132,7 +132,7 @@ class ContactSupportPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'ATFA GILDAR DIAGNOSTICS INC.',
+                            'ATFA',
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),

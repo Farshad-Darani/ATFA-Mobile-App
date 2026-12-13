@@ -50,7 +50,7 @@ class AboutPage extends StatelessWidget {
                     ),
                   const SizedBox(height: 16),
                   Text(
-                    'ATFA GILDAR DIAGNOSTICS INC.',
+                    'ATFA',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -144,7 +144,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 20),
 
           Text(
-            '\u00a9 2023\u2013${DateTime.now().year} ATFA GILDAR DIAGNOSTICS INC.\nAll rights reserved.',
+            '\u00a9 2023\u2013${DateTime.now().year} ATFA. All rights reserved.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: isDark ? Colors.grey[500] : grey,
             ),
