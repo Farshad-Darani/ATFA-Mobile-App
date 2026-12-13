@@ -373,11 +373,11 @@ class VehicleHealthSummary extends StatelessWidget {
       return [const Color(0xFF5B6D85), const Color(0xFF7A879B)];
     }
     if (healthScore >= 80) {
-      return [AppTheme.primaryBlue, AppTheme.secondaryBlue];
+      return [AppTheme.successGreen, const Color(0xFF059669)];
     } else if (healthScore >= 60) {
-      return [AppTheme.accentOrange, const Color(0xFFFFB74D)];
+      return [AppTheme.warningAmber, const Color(0xFFB45309)];
     } else {
-      return [AppTheme.errorRed, AppTheme.errorRedLight];
+      return [AppTheme.errorRed, const Color(0xFFB91C1C)];
     }
   }
 

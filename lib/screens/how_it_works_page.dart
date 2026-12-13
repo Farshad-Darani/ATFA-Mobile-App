@@ -636,7 +636,7 @@ class _HelpCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Icon(Icons.support_agent, size: 36, color: neutral),
+            Icon(Icons.contact_support, size: 36, color: neutral),
             const SizedBox(height: 10),
             Text(
               'Still stuck?',
@@ -645,9 +645,32 @@ class _HelpCard extends StatelessWidget {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            Text(
-              'Write to support@atfa.app and include your Support ID from More, then Your plan.',
-              style: Theme.of(context).textTheme.bodySmall,
+            // More is the page underneath, so going back lands on it.
+            Text.rich(
+              TextSpan(
+                style: Theme.of(context).textTheme.bodySmall,
+                children: [
+                  const TextSpan(
+                    text: 'Write to support@atfa.app and include your ',
+                  ),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Text(
+                        'Support ID',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.accentOrange,
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const TextSpan(text: '.'),
+                ],
+              ),
               textAlign: TextAlign.center,
             ),
           ],
