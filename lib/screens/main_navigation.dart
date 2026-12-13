@@ -39,7 +39,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
     final message = switch (outcome.status) {
       ActivationStatus.invalid =>
-        'This serial was not recognised as an ATFA dongle.',
+        'This serial was not recognised as an Atfa dongle.',
       ActivationStatus.failed when outcome.manual =>
         'Could not reach the server. Check your connection and try again.',
       ActivationStatus.expired when outcome.manual =>

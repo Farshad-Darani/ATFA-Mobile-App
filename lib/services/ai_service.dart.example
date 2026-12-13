@@ -55,7 +55,7 @@ class AiService {
         Content.text(_systemContext(vehicleData)),
         Content.model([
           TextPart(
-            "Understood. I'm ATFA Assistant — ready to help with your vehicle diagnostics.",
+            "Understood. I'm Atfa Assistant — ready to help with your vehicle diagnostics.",
           ),
         ]),
       ]);
@@ -64,9 +64,9 @@ class AiService {
           : 'Provide a brief opening diagnostic summary (3 sentences max). Highlight the 1–2 most important findings.';
       final response = await _chatSession!.sendMessage(Content.text(prompt));
       return response.text?.trim() ??
-          "Hello! I'm your ATFA diagnostic assistant. Start Live Data and I'll analyze your vehicle in real time.";
+          "Hello! I'm your Atfa diagnostic assistant. Start Live Data and I'll analyze your vehicle in real time.";
     } catch (_) {
-      return "Hello! I'm your ATFA diagnostic assistant. Start Live Data and I'll analyze your vehicle in real time.";
+      return "Hello! I'm your Atfa diagnostic assistant. Start Live Data and I'll analyze your vehicle in real time.";
     }
   }
 
@@ -83,7 +83,7 @@ class AiService {
         Content.text(_systemContext(vehicleData)),
         Content.model([
           TextPart(
-            "Understood. I'm ATFA Assistant — ready to help with your vehicle diagnostics.",
+            "Understood. I'm Atfa Assistant — ready to help with your vehicle diagnostics.",
           ),
         ]),
       ]);
@@ -101,8 +101,8 @@ class AiService {
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
   String _systemContext(Map<String, dynamic> data) {
-    return 'You are ATFA Assistant, an expert automotive diagnostic AI embedded '
-        'in the ATFA app. Be concise, friendly, and use plain language. '
+    return 'You are Atfa Assistant, an expert automotive diagnostic AI embedded '
+        'in the Atfa app. Be concise, friendly, and use plain language. '
         'Avoid markdown headers. Keep responses focused.\n\n'
         '${_dataSnapshot(data)}';
   }

@@ -48,7 +48,7 @@ class AboutPage extends StatelessWidget {
             icon: Icons.engineering_outlined,
             title: 'What we do',
             text:
-                'We make the ATFA OBD-II dongle and this app. Together they show live engine data, read and explain fault codes, score your vehicle\'s health, and offer AI-assisted diagnosis that is included with your dongle.',
+                'We make the Atfa OBD-II dongle and this app. Together they show live engine data, read and explain fault codes, score your vehicle\'s health, and offer AI-assisted diagnosis that is included with your dongle.',
           ),
           const SizedBox(height: 16),
 
@@ -93,7 +93,7 @@ class AboutPage extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => const LicensePage(
-                        applicationName: 'ATFA',
+                        applicationName: 'Atfa',
                         applicationVersion: appVersion,
                       ),
                     ),
@@ -105,7 +105,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 20),
 
           Text(
-            '\u00a9 2023\u2013${DateTime.now().year} ATFA. All rights reserved.',
+            '\u00a9 2023\u2013${DateTime.now().year} Atfa. All rights reserved.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: isDark ? Colors.grey[500] : grey,
             ),

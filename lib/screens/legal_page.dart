@@ -24,14 +24,14 @@ class PrivacyPolicyPage extends StatelessWidget {
               context: context,
               title: 'Introduction',
               content:
-                  'ATFA, operated by $legalEntityName ("ATFA," "we," "us," or "our"), respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our ATFA mobile application (the "App").',
+                  'Atfa, operated by $legalEntityName ("Atfa," "we," "us," or "our"), respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our Atfa mobile application (the "App").',
             ),
             const SizedBox(height: 16),
             _buildSection(
               context: context,
               title: 'Information We Collect',
               content:
-                  'Device and app information: your device type, operating system and app version, used to keep the App working and to help with support requests.\n\nAnonymous identifier: the App creates an anonymous identifier for your installation. We do not ask you to create an account, so we do not collect your name, email address or password in the App.\n\nDongle serial number: when you connect an ATFA dongle, the App reads its serial number and sends it to our servers to activate the AI diagnosis period included with the dongle.\n\nVehicle diagnostic data: the App reads live data from your vehicle through the dongle, such as RPM, speed, temperatures, battery voltage, fuel trims and fault codes. This data is shown on your device. When you use AI diagnosis, a summary of your current readings and fault codes is sent to our servers and to our AI provider to produce the analysis (see below).\n\nPurchases: if you subscribe, the purchase is handled by Apple or Google. We receive confirmation of your subscription status, not your payment details.\n\nBluetooth: the App uses Bluetooth to find and connect to your dongle. On some Android versions the system links Bluetooth scanning to the location permission; the App does not collect or store your location.',
+                  'Device and app information: your device type, operating system and app version, used to keep the App working and to help with support requests.\n\nAnonymous identifier: the App creates an anonymous identifier for your installation. We do not ask you to create an account, so we do not collect your name, email address or password in the App.\n\nDongle serial number: when you connect an Atfa dongle, the App reads its serial number and sends it to our servers to activate the AI diagnosis period included with the dongle.\n\nVehicle diagnostic data: the App reads live data from your vehicle through the dongle, such as RPM, speed, temperatures, battery voltage, fuel trims and fault codes. This data is shown on your device. When you use AI diagnosis, a summary of your current readings and fault codes is sent to our servers and to our AI provider to produce the analysis (see below).\n\nPurchases: if you subscribe, the purchase is handled by Apple or Google. We receive confirmation of your subscription status, not your payment details.\n\nBluetooth: the App uses Bluetooth to find and connect to your dongle. On some Android versions the system links Bluetooth scanning to the location permission; the App does not collect or store your location.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -149,7 +149,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Acceptance of Terms',
               content:
-                  'By downloading, installing, or using the ATFA mobile application (the "App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.\n\nATFA, operated by $legalEntityName ("ATFA," "we," "us," or "our"), reserves the right to modify these Terms at any time. Continued use of the App after changes constitutes acceptance of the modified Terms.',
+                  'By downloading, installing, or using the Atfa mobile application (the "App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.\n\nATFA, operated by $legalEntityName ("Atfa," "we," "us," or "our"), reserves the right to modify these Terms at any time. Continued use of the App after changes constitutes acceptance of the modified Terms.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -163,7 +163,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Hardware Requirements',
               content:
-                  'The App is designed to work with the ATFA OBD-II Bluetooth dongle. Other OBD-II adapters may connect but are not supported, and AI diagnosis is available only with an activated ATFA dongle. You are responsible for the proper installation and use of the hardware.',
+                  'The App is designed to work with the Atfa OBD-II Bluetooth dongle. Other OBD-II adapters may connect but are not supported, and AI diagnosis is available only with an activated Atfa dongle. You are responsible for the proper installation and use of the hardware.',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -184,7 +184,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'AI Diagnosis and Subscriptions',
               content:
-                  'AI diagnosis is included free with each new ATFA dongle for 3 months. The 3 months start when the dongle is first activated in the App and run only once per dongle: reinstalling the App, using another phone, or passing the dongle to someone else does not restart them.\n\nAfter the included period, AI diagnosis requires an ATFA subscription, offered monthly or annually through the Apple App Store or Google Play. The price, billing period and applicable taxes are shown in the App, in your local currency, before you confirm a purchase. Prices can differ by country and may change; a change applies to your subscription only as the store\'s rules allow, and the store will notify you where required.\n\nSubscriptions renew automatically until you cancel. To avoid being charged for the next period, cancel at least 24 hours before the current period ends in your App Store or Google Play account settings. Payment, renewal, cancellation and refunds are handled by Apple or Google under their rules, and ATFA does not receive your payment details.\n\nLive data, fault codes and the vehicle health score remain available without a subscription. ATFA may change AI diagnosis features, and AI-generated analysis can contain errors (see Diagnostic Information).',
+                  'AI diagnosis is included free with each new Atfa dongle for 3 months. The 3 months start when the dongle is first activated in the App and run only once per dongle: reinstalling the App, using another phone, or passing the dongle to someone else does not restart them.\n\nAfter the included period, AI diagnosis requires an Atfa subscription, offered monthly or annually through the Apple App Store or Google Play. The price, billing period and applicable taxes are shown in the App, in your local currency, before you confirm a purchase. Prices can differ by country and may change; a change applies to your subscription only as the store\'s rules allow, and the store will notify you where required.\n\nSubscriptions renew automatically until you cancel. To avoid being charged for the next period, cancel at least 24 hours before the current period ends in your App Store or Google Play account settings. Payment, renewal, cancellation and refunds are handled by Apple or Google under their rules, and Atfa does not receive your payment details.\n\nLive data, fault codes and the vehicle health score remain available without a subscription. Atfa may change AI diagnosis features, and AI-generated analysis can contain errors (see Diagnostic Information).',
             ),
             const SizedBox(height: 16),
             _buildSection(
@@ -212,7 +212,7 @@ class TermsOfServicePage extends StatelessWidget {
               context: context,
               title: 'Intellectual Property',
               content:
-                  'All content, features, and functionality of the App, including but not limited to text, graphics, logos, icons, images, and software, are the exclusive property of ATFA or its licensors and are protected by copyright, trademark, and other intellectual property laws.',
+                  'All content, features, and functionality of the App, including but not limited to text, graphics, logos, icons, images, and software, are the exclusive property of Atfa or its licensors and are protected by copyright, trademark, and other intellectual property laws.',
             ),
             const SizedBox(height: 16),
             _buildSection(

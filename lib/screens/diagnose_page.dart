@@ -1530,9 +1530,9 @@ class _DiagnosePageState extends State<DiagnosePage>
     if (_btService.isConnected && serial == null) {
       return _buildMessageState(
         icon: Icons.lock_outline_rounded,
-        title: 'AI diagnosis needs an ATFA dongle',
+        title: 'AI diagnosis needs an Atfa dongle',
         message:
-            'This adapter is not recognised as an ATFA dongle, so AI stays locked. Live data and fault codes work as usual.',
+            'This adapter is not recognised as an Atfa dongle, so AI stays locked. Live data and fault codes work as usual.',
         actions: [enterSerial],
       );
     }
@@ -1557,7 +1557,7 @@ class _DiagnosePageState extends State<DiagnosePage>
       icon: Icons.lock_outline_rounded,
       title: 'Unlock your AI diagnosis',
       message:
-          'AI diagnosis is included with your ATFA dongle. Connect it and it unlocks automatically.',
+          'AI diagnosis is included with your Atfa dongle. Connect it and it unlocks automatically.',
       actions: [
         if (widget.onNavigateToConnect != null)
           ElevatedButton(

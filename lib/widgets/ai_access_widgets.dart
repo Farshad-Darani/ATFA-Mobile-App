@@ -59,8 +59,8 @@ Future<void> showAiActivatedSheet(BuildContext context, DateTime? endsAt) {
           const SizedBox(height: 8),
           Text(
             endsAt == null
-                ? 'Included with your ATFA dongle.'
-                : 'Included with your ATFA dongle. Active until ${formatEndDate(endsAt)}.',
+                ? 'Included with your Atfa dongle.'
+                : 'Included with your Atfa dongle. Active until ${formatEndDate(endsAt)}.',
             textAlign: TextAlign.center,
             style: Theme.of(ctx).textTheme.bodyMedium,
           ),
@@ -126,7 +126,7 @@ class _SerialEntryDialogState extends State<_SerialEntryDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Type the 12-character serial printed on your ATFA dongle.',
+            'Type the 12-character serial printed on your Atfa dongle.',
           ),
           const SizedBox(height: 12),
           TextField(

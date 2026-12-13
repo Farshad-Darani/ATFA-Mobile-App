@@ -242,7 +242,7 @@ class _PlanSection extends StatelessWidget {
               ),
             ] else ...[
               const Text(
-                'Connect your ATFA dongle and AI unlocks automatically.',
+                'Connect your Atfa dongle and AI unlocks automatically.',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

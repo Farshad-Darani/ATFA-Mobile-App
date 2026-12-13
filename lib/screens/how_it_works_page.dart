@@ -30,7 +30,7 @@ class HowItWorksPage extends StatelessWidget {
             title: 'Plug in your dongle',
             image: 'assets/images/OBDII.png',
             text:
-                'Find the OBD-II port in your car, usually under the dashboard on the driver\'s side near the steering column. Every car sold in North America since 1996 has one. Push the ATFA dongle in firmly. If it has a power switch, turn it on and the light comes on.',
+                'Find the OBD-II port in your car, usually under the dashboard on the driver\'s side near the steering column. Every car sold in North America since 1996 has one. Push the Atfa dongle in firmly. If it has a power switch, turn it on and the light comes on.',
           ),
           const SizedBox(height: 12),
           const _StepCard(
@@ -229,7 +229,7 @@ class HowItWorksPage extends StatelessWidget {
                 icon: Icons.info_outline,
                 label: 'What the dongle covers',
                 description:
-                    'ATFA reads engine and transmission codes. Systems such as airbags and ABS are not covered.',
+                    'Atfa reads engine and transmission codes. Systems such as airbags and ABS are not covered.',
               ),
               _InfoItem(
                 icon: Icons.history,
@@ -276,7 +276,7 @@ class HowItWorksPage extends StatelessWidget {
             solutions: [
               'Check the dongle is pushed in fully and its power switch (if any) is on.',
               'Turn the ignition on.',
-              'Make sure Bluetooth is on and the app is allowed to use it: Settings, then ATFA, then Bluetooth.',
+              'Make sure Bluetooth is on and the app is allowed to use it: Settings, then Atfa, then Bluetooth.',
               'The dongle connects to one phone at a time. Close the app on any other phone that was connected.',
               'Turn Bluetooth off and on, then scan again.',
             ],
@@ -303,10 +303,10 @@ class HowItWorksPage extends StatelessWidget {
           const _Faq(
             problem: 'AI diagnosis is locked',
             solutions: [
-              'Connect your ATFA dongle with internet on. It unlocks automatically.',
+              'Connect your Atfa dongle with internet on. It unlocks automatically.',
               'If it does not, open More, then Your plan, and tap Enter dongle serial. The serial is printed on the dongle.',
               'If your included AI period has ended, live data and fault codes keep working. Subscription options are coming.',
-              'Adapters that are not ATFA dongles cannot unlock AI.',
+              'Adapters that are not Atfa dongles cannot unlock AI.',
             ],
           ),
           const SizedBox(height: 8),
