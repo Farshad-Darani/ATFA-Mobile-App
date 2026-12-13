@@ -96,21 +96,27 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/atfa-app-icon.png"
+  # Android adaptive icon: gradient background plus the light logo inside the safe zone.
+  adaptive_icon_background: "assets/branding/icon-gradient-bg.png"
+  adaptive_icon_foreground: "assets/branding/atfa-icon-adaptive-fg.png"
   min_sdk_android: 21
   # iOS specific - no need to remove alpha as we have background
   remove_alpha_ios: false
 
 # Splash Screen Configuration
 flutter_native_splash:
-  color: "#1E293B"  # Navy background to match app icon
-  image: "assets/images/atfa-splash-logo.png"  # transparent logo
+  # Gradient matches the app icon; Android 12+ only supports a flat color.
+  color: "#1E293B"
+  background_image: "assets/branding/splash-gradient.png"
+  image: "assets/branding/atfa-splash-logo.png"  # transparent logo
   color_dark: "#1E293B"
-  image_dark: "assets/images/atfa-splash-logo.png"
+  background_image_dark: "assets/branding/splash-gradient.png"
+  image_dark: "assets/branding/atfa-splash-logo.png"
   # Increase logo size - uses percentage of screen width (default is 0.5 = 50%)
   fullscreen: false
   android_12:
     color: "#1E293B"
-    image: "assets/images/atfa-splash-logo-android12.png"
+    image: "assets/branding/atfa-splash-logo-android12.png"
   ios: true
   android: true
   web: false

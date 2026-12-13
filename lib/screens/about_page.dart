@@ -30,14 +30,24 @@ class AboutPage extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(26),
-                    child: Image.asset(
-                      'assets/images/atfa-app-icon.png',
-                      width: 110,
-                      height: 110,
+                  // The transparent logo is navy, so dark mode uses the icon tile instead.
+                  if (isDark)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: Image.asset(
+                        'assets/images/atfa-app-icon.png',
+                        width: 110,
+                        height: 110,
+                        cacheWidth: 330,
+                      ),
+                    )
+                  else
+                    Image.asset(
+                      'assets/images/atfa-icon.png',
+                      width: 130,
+                      height: 130,
+                      cacheWidth: 390,
                     ),
-                  ),
                   const SizedBox(height: 16),
                   Text(
                     'ATFA GILDAR DIAGNOSTICS INC.',
